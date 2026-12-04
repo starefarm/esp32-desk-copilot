@@ -551,6 +551,50 @@ class SheetBuilder:
         self.items.append(node)
         return {}
 
+    def split_wires_at_junctions(self) -> list[SNode]:
+        """Split orthogonal wires at every interior junction for KiCad 8 compatibility."""
+        junctions: list[tuple[float, float]] = []
+        for node in self.items:
+            if isinstance(node, SNode) and node and node[0] == "junction":
+                at = next((c for c in node[1:] if isinstance(c, SNode) and c and c[0] == "at"), None)
+                if at and len(at) >= 3:
+                    junctions.append((round(float(at[1]), 2), round(float(at[2]), 2)))
+
+        out: list[SNode] = []
+        for node in self.items:
+            if not (isinstance(node, SNode) and node and node[0] == "wire"):
+                out.append(node)
+                continue
+            pts = next((c for c in node[1:] if isinstance(c, SNode) and c and c[0] == "pts"), None)
+            if not pts or len(pts) < 3:
+                out.append(node)
+                continue
+            x1, y1 = round(float(pts[1][1]), 2), round(float(pts[1][2]), 2)
+            x2, y2 = round(float(pts[2][1]), 2), round(float(pts[2][2]), 2)
+            splits: list[tuple[float, float]] = []
+            if y1 == y2:
+                lo, hi = sorted((x1, x2))
+                splits = sorted((jx, jy) for jx, jy in junctions if jy == y1 and lo < jx < hi)
+                if x1 > x2:
+                    splits.reverse()
+            elif x1 == x2:
+                lo, hi = sorted((y1, y2))
+                splits = sorted((jx, jy) for jx, jy in junctions if jx == x1 and lo < jy < hi)
+                if y1 > y2:
+                    splits.reverse()
+            if not splits:
+                out.append(node)
+                continue
+            chain = [(x1, y1), *splits, (x2, y2)]
+            for (ax, ay), (bx, by) in zip(chain, chain[1:]):
+                out.append(SNode([
+                    "wire",
+                    SNode(["pts", SNode(["xy", ax, ay]), SNode(["xy", bx, by])]),
+                    _stroke(0),
+                    SNode(["uuid", uid()]),
+                ]))
+        return out
+
     def connect_pin(
         self,
         ref: str,
@@ -659,7 +703,7 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
     ]
     u2_right = [
         ("5", "VOUT", "power_out", 5.08),
-        ("4", "NC", "no_connect", -5.08),
+        ("4", "NC", "passive", -5.08),
     ]
     assert {p[0] for p in u2_left + u2_right} == {str(p["number"]) for p in cmap["U2"]["pads"]}
 
@@ -670,8 +714,8 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
     ]
     u3_right = [
         ("GND", "GND", "power_in", 5.08),
-        ("NC1", "NC1", "no_connect", 0.0),
-        ("NC2", "NC2", "no_connect", -5.08),
+        ("NC1", "NC1", "passive", 0.0),
+        ("NC2", "NC2", "passive", -5.08),
     ]
     assert {p[0] for p in u3_left + u3_right} == {str(p["number"]) for p in cmap["U3"]["pads"]}
 
@@ -685,7 +729,7 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
         ("CSB", "CSB", "input", 7.62),
         ("SDO", "SDO", "input", 2.54),
         ("GND", "GND", "power_in", -2.54),
-        ("NC8", "NC", "no_connect", -7.62),
+        ("NC8", "NC", "passive", -7.62),
     ]
     assert {p[0] for p in u4_left + u4_right} == {str(p["number"]) for p in cmap["U4"]["pads"]}
 
@@ -1073,7 +1117,7 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
             SNode(["comment", 2, q("28 x 50 mm 2-layer PCB · ESP32-C3-MINI-1 + AHT20 + BMP280 + HLK-LD2410C")]),
         ]),
         lib_symbols,
-        *sb.items,
+        *sb.split_wires_at_junctions(),
         SNode(["sheet_instances", SNode(["path", q("/"), SNode(["page", q("1")])])]),
     ])
 
