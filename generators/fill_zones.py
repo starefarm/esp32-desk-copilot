@@ -19,8 +19,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-from common import SNode, child, children, parse_sexpr, q, sexpr
-
 ROOT = Path(__file__).resolve().parents[1]
 PCB = ROOT / "build" / "kicad" / "esp32_desk_copilot.kicad_pcb"
 
@@ -68,8 +66,10 @@ def reflow_with_python(py: Path) -> None:
     subprocess.run([str(py), "-c", code], check=True)
 
 
-def _format_filled_polygon(fp_node: SNode) -> str:
+def _format_filled_polygon(fp_node) -> str:
     """Emit a pure KiCad 8 (filled_polygon (layer ...) (pts ...)) block."""
+    from common import SNode, child, children, q, sexpr
+
     layer = child(fp_node, "layer")
     pts = child(fp_node, "pts")
     if not layer or not pts:
@@ -84,6 +84,8 @@ def _format_filled_polygon(fp_node: SNode) -> str:
 
 def splice_fills_from_newer_kicad(py: Path) -> bool:
     """Fill zones via KiCad 9/10 in a temp copy and splice KiCad-8 filled_polygon blocks."""
+    from common import child, children, parse_sexpr
+
     with tempfile.TemporaryDirectory(prefix="desk-copilot-zsplice-") as td:
         tmp_pcb = Path(td) / PCB.name
         tmp_pro = Path(td) / PCB.with_suffix(".kicad_pro").name

@@ -785,11 +785,12 @@ def main() -> None:
     build_project(spec)
     build_pcb(spec)
     build_schematic(spec)
-    # KiCad 8 requires a materialized zone fill before DRC. KiCad 10's
-    # --refill-zones is not available in KiCad 8's CLI.
-    subprocess.run([sys.executable, str(ROOT / "generators" / "fill_zones.py")], check=True)
     cli = find_kicad_cli()
     if cli:
+        # KiCad 8 requires a materialized zone fill before DRC. Run fill_zones
+        # only when a local KiCad toolchain is present; in software-only CI
+        # jobs, the dedicated kicad/kicad:8.0 job runs fill_zones.py --require.
+        subprocess.run([sys.executable, str(ROOT / "generators" / "fill_zones.py")], check=True)
         print(f"validating with {cli}")
         # A DRC report is generated for review but is not a zip payload.
         # KiCad 8 has no --refill-zones switch; KiCad 10 does. Zone fill
