@@ -103,20 +103,17 @@ def _pin(
     length: float,
     name: str,
     number: str,
-    *,
-    hide_name: bool = False,
-    hide_number: bool = False,
 ) -> SNode:
-    name_eff = _effects(1.1, hide=hide_name)
-    num_eff = _effects(1.0, hide=hide_number)
+    # KiCad 8 (20231120) controls pin name/number visibility at the symbol level
+    # via (pin_numbers hide) / (pin_names ... hide), not inside pin effects.
     return SNode([
         "pin",
         etype,
         "line",
         SNode(["at", round(x, 2), round(y, 2), angle]),
         SNode(["length", round(length, 2)]),
-        SNode(["name", q(name), name_eff]),
-        SNode(["number", q(number), num_eff]),
+        SNode(["name", q(name), _effects(1.1)]),
+        SNode(["number", q(number), _effects(1.0)]),
     ])
 
 
@@ -130,8 +127,8 @@ def _sym_power_rail(lib_id: str, net_name: str, *, is_gnd: bool = False) -> SNod
     sym = SNode([
         "symbol", q(lib_id),
         SNode(["power"]),
-        SNode(["pin_numbers", SNode(["hide", "yes"])]),
-        SNode(["pin_names", SNode(["offset", 0]), SNode(["hide", "yes"])]),
+        SNode(["pin_numbers", "hide"]),
+        SNode(["pin_names", SNode(["offset", 0]), "hide"]),
         SNode(["exclude_from_sim", "no"]),
         SNode(["in_bom", "yes"]),
         SNode(["on_board", "yes"]),
@@ -165,7 +162,7 @@ def _sym_power_rail(lib_id: str, net_name: str, *, is_gnd: bool = False) -> SNod
         ]))
     sym.append(g0)
     g1 = SNode(["symbol", q(f"{short}_1_1")])
-    g1.append(_pin("power_in", 0, 0, 270 if is_gnd else 90, 0, net_name, "1", hide_name=True, hide_number=True))
+    g1.append(_pin("power_in", 0, 0, 270 if is_gnd else 90, 0, net_name, "1"))
     sym.append(g1)
     return sym
 
@@ -174,8 +171,8 @@ def _sym_pwr_flag() -> SNode:
     sym = SNode([
         "symbol", q("power:PWR_FLAG"),
         SNode(["power"]),
-        SNode(["pin_numbers", SNode(["hide", "yes"])]),
-        SNode(["pin_names", SNode(["offset", 0]), SNode(["hide", "yes"])]),
+        SNode(["pin_numbers", "hide"]),
+        SNode(["pin_names", SNode(["offset", 0]), "hide"]),
         SNode(["exclude_from_sim", "no"]),
         SNode(["in_bom", "yes"]),
         SNode(["on_board", "yes"]),
@@ -192,7 +189,7 @@ def _sym_pwr_flag() -> SNode:
     ]))
     sym.append(g0)
     g1 = SNode(["symbol", q("PWR_FLAG_0_1")])
-    g1.append(_pin("power_out", 0, 0, 90, 0, "pwr", "1", hide_name=True, hide_number=True))
+    g1.append(_pin("power_out", 0, 0, 90, 0, "pwr", "1"))
     sym.append(g1)
     return sym
 
@@ -205,8 +202,8 @@ def _sym_resistor(vertical: bool = True, *, pin2_top: bool = False) -> SNode:
     short = name.split(":", 1)[1]
     sym = SNode([
         "symbol", q(name),
-        SNode(["pin_numbers", SNode(["hide", "yes"])]),
-        SNode(["pin_names", SNode(["offset", 0]), SNode(["hide", "yes"])]),
+        SNode(["pin_numbers", "hide"]),
+        SNode(["pin_names", SNode(["offset", 0]), "hide"]),
         SNode(["exclude_from_sim", "no"]),
         SNode(["in_bom", "yes"]),
         SNode(["on_board", "yes"]),
@@ -224,11 +221,11 @@ def _sym_resistor(vertical: bool = True, *, pin2_top: bool = False) -> SNode:
     g1 = SNode(["symbol", q(f"{short}_1_1")])
     if vertical:
         top_num, bot_num = ("2", "1") if pin2_top else ("1", "2")
-        g1.append(_pin("passive", 0, 3.81, 270, 1.27, "~", top_num, hide_name=True, hide_number=True))
-        g1.append(_pin("passive", 0, -3.81, 90, 1.27, "~", bot_num, hide_name=True, hide_number=True))
+        g1.append(_pin("passive", 0, 3.81, 270, 1.27, "~", top_num))
+        g1.append(_pin("passive", 0, -3.81, 90, 1.27, "~", bot_num))
     else:
-        g1.append(_pin("passive", -3.81, 0, 0, 1.27, "~", "1", hide_name=True, hide_number=True))
-        g1.append(_pin("passive", 3.81, 0, 180, 1.27, "~", "2", hide_name=True, hide_number=True))
+        g1.append(_pin("passive", -3.81, 0, 0, 1.27, "~", "1"))
+        g1.append(_pin("passive", 3.81, 0, 180, 1.27, "~", "2"))
     sym.append(g1)
     return sym
 
@@ -236,8 +233,8 @@ def _sym_resistor(vertical: bool = True, *, pin2_top: bool = False) -> SNode:
 def _sym_capacitor() -> SNode:
     sym = SNode([
         "symbol", q("DC:C_V"),
-        SNode(["pin_numbers", SNode(["hide", "yes"])]),
-        SNode(["pin_names", SNode(["offset", 0]), SNode(["hide", "yes"])]),
+        SNode(["pin_numbers", "hide"]),
+        SNode(["pin_names", SNode(["offset", 0]), "hide"]),
         SNode(["exclude_from_sim", "no"]),
         SNode(["in_bom", "yes"]),
         SNode(["on_board", "yes"]),
@@ -251,8 +248,8 @@ def _sym_capacitor() -> SNode:
     g0.append(SNode(["polyline", SNode(["pts", SNode(["xy", -1.78, -0.76]), SNode(["xy", 1.78, -0.76])]), _stroke(0.35), _fill("none")]))
     sym.append(g0)
     g1 = SNode(["symbol", q("C_V_1_1")])
-    g1.append(_pin("passive", 0, 3.81, 270, 3.05, "~", "1", hide_name=True, hide_number=True))
-    g1.append(_pin("passive", 0, -3.81, 90, 3.05, "~", "2", hide_name=True, hide_number=True))
+    g1.append(_pin("passive", 0, 3.81, 270, 3.05, "~", "1"))
+    g1.append(_pin("passive", 0, -3.81, 90, 3.05, "~", "2"))
     sym.append(g1)
     return sym
 
@@ -261,7 +258,7 @@ def _sym_led() -> SNode:
     """Horizontal LED symbol: A on left (-3.81, 0), K on right (+3.81, 0)."""
     sym = SNode([
         "symbol", q("DC:LED_H"),
-        SNode(["pin_names", SNode(["offset", 0.5]), SNode(["hide", "yes"])]),
+        SNode(["pin_names", SNode(["offset", 0.5]), "hide"]),
         SNode(["exclude_from_sim", "no"]),
         SNode(["in_bom", "yes"]),
         SNode(["on_board", "yes"]),
@@ -280,8 +277,8 @@ def _sym_led() -> SNode:
     g0.append(SNode(["polyline", SNode(["pts", SNode(["xy", 0.64, 1.52]), SNode(["xy", 1.65, 2.54])]), _stroke(0.18), _fill("none")]))
     sym.append(g0)
     g1 = SNode(["symbol", q("LED_H_1_1")])
-    g1.append(_pin("passive", -3.81, 0, 0, 2.54, "A", "A", hide_name=True, hide_number=False))
-    g1.append(_pin("passive", 3.81, 0, 180, 2.54, "K", "K", hide_name=True, hide_number=False))
+    g1.append(_pin("passive", -3.81, 0, 0, 2.54, "A", "A"))
+    g1.append(_pin("passive", 3.81, 0, 180, 2.54, "K", "K"))
     sym.append(g1)
     return sym
 
@@ -290,8 +287,8 @@ def _sym_switch() -> SNode:
     """Vertical tactile pushbutton: pin 1 top (0, +3.81), pin 2 bottom (0, -3.81)."""
     sym = SNode([
         "symbol", q("DC:SW_V"),
-        SNode(["pin_numbers", SNode(["hide", "yes"])]),
-        SNode(["pin_names", SNode(["offset", 0]), SNode(["hide", "yes"])]),
+        SNode(["pin_numbers", "hide"]),
+        SNode(["pin_names", SNode(["offset", 0]), "hide"]),
         SNode(["exclude_from_sim", "no"]),
         SNode(["in_bom", "yes"]),
         SNode(["on_board", "yes"]),
@@ -306,8 +303,8 @@ def _sym_switch() -> SNode:
     g0.append(SNode(["polyline", SNode(["pts", SNode(["xy", 0.35, -1.27]), SNode(["xy", 1.65, 1.27])]), _stroke(0.254), _fill("none")]))
     sym.append(g0)
     g1 = SNode(["symbol", q("SW_V_1_1")])
-    g1.append(_pin("passive", 0, 3.81, 270, 1.78, "1", "1", hide_name=True, hide_number=True))
-    g1.append(_pin("passive", 0, -3.81, 90, 1.78, "2", "2", hide_name=True, hide_number=True))
+    g1.append(_pin("passive", 0, 3.81, 270, 1.78, "1", "1"))
+    g1.append(_pin("passive", 0, -3.81, 90, 1.78, "2", "2"))
     sym.append(g1)
     return sym
 
@@ -315,8 +312,8 @@ def _sym_switch() -> SNode:
 def _sym_testpoint() -> SNode:
     sym = SNode([
         "symbol", q("DC:TP"),
-        SNode(["pin_numbers", SNode(["hide", "yes"])]),
-        SNode(["pin_names", SNode(["offset", 0]), SNode(["hide", "yes"])]),
+        SNode(["pin_numbers", "hide"]),
+        SNode(["pin_names", SNode(["offset", 0]), "hide"]),
         SNode(["exclude_from_sim", "no"]),
         SNode(["in_bom", "yes"]),
         SNode(["on_board", "yes"]),
@@ -329,7 +326,7 @@ def _sym_testpoint() -> SNode:
     g0.append(SNode(["circle", SNode(["center", 0, 0]), SNode(["radius", 0.76]), _stroke(0.254), _fill("background")]))
     sym.append(g0)
     g1 = SNode(["symbol", q("TP_1_1")])
-    g1.append(_pin("passive", -2.54, 0, 0, 1.78, "1", "1", hide_name=True, hide_number=True))
+    g1.append(_pin("passive", -2.54, 0, 0, 1.78, "1", "1"))
     sym.append(g1)
     return sym
 
@@ -337,8 +334,8 @@ def _sym_testpoint() -> SNode:
 def _sym_mounting_hole() -> SNode:
     sym = SNode([
         "symbol", q("DC:MH"),
-        SNode(["pin_numbers", SNode(["hide", "yes"])]),
-        SNode(["pin_names", SNode(["offset", 0]), SNode(["hide", "yes"])]),
+        SNode(["pin_numbers", "hide"]),
+        SNode(["pin_names", SNode(["offset", 0]), "hide"]),
         SNode(["exclude_from_sim", "yes"]),
         SNode(["in_bom", "no"]),
         SNode(["on_board", "yes"]),
@@ -352,7 +349,7 @@ def _sym_mounting_hole() -> SNode:
     g0.append(SNode(["circle", SNode(["center", 0, 0]), SNode(["radius", 0.89]), _stroke(0.2), _fill("none")]))
     sym.append(g0)
     g1 = SNode(["symbol", q("MH_1_1")])
-    g1.append(_pin("passive", 0, -2.54, 90, 1.02, "1", "1", hide_name=True, hide_number=True))
+    g1.append(_pin("passive", 0, -2.54, 90, 1.02, "1", "1"))
     sym.append(g1)
     return sym
 
@@ -372,7 +369,7 @@ def _sym_box(
     short = lib_id.split(":", 1)[1]
     sym = SNode([
         "symbol", q(lib_id),
-        *([SNode(["pin_numbers", SNode(["hide", "yes"])])] if hide_pin_numbers else []),
+        *([SNode(["pin_numbers", "hide"])] if hide_pin_numbers else []),
         SNode(["pin_names", SNode(["offset", 1.016])]),
         SNode(["exclude_from_sim", "no"]),
         SNode(["in_bom", "yes"]),
@@ -387,9 +384,9 @@ def _sym_box(
     sym.append(g0)
     g1 = SNode(["symbol", q(f"{short}_1_1")])
     for num, label, etype, py in left_pins:
-        g1.append(_pin(etype, -(half_w + pin_len), py, 0, pin_len, label, num, hide_number=hide_pin_numbers))
+        g1.append(_pin(etype, -(half_w + pin_len), py, 0, pin_len, label, num))
     for num, label, etype, py in right_pins:
-        g1.append(_pin(etype, half_w + pin_len, py, 180, pin_len, label, num, hide_number=hide_pin_numbers))
+        g1.append(_pin(etype, half_w + pin_len, py, 180, pin_len, label, num))
     sym.append(g1)
     return sym
 
