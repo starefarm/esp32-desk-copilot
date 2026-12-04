@@ -36,7 +36,10 @@ def test_power_domains_are_isolated(spec, conns):
         conns.get(("U2", str(p["number"]))) == "5V_VBUS" and conns.get(("U2", str(p["number"]))) == "3V3"
         for p in cmap["U2"]["pads"]
     )
-    assert conns[("J1", "VBUS")] == "5V_VBUS"
+    assert conns[("J1", "A4")] == "5V_VBUS"
+    assert conns[("J1", "B9")] == "5V_VBUS"
+    assert conns[("J1", "A9")] == "5V_VBUS"
+    assert conns[("J1", "B4")] == "5V_VBUS"
     assert conns[("U2", "5")] == "3V3"
     pcb = pcb_summary(PCB)
     names_by_number = pcb["nets"]
@@ -50,19 +53,19 @@ def test_power_domains_are_isolated(spec, conns):
 
 def test_ld2410_is_5v_and_sensors_mcu_are_3v3(spec, conns):
     assert conns[("J2", "5V")] == "5V_VBUS"
-    assert conns[("U1", "3V3")] == "3V3"
+    assert conns[("U1", "3")] == "3V3"
     assert conns[("U2", "5")] == "3V3"
-    assert conns[("U3", "VDD")] == "3V3"
-    assert conns[("U4", "VDD")] == "3V3"
-    assert conns[("U4", "VDDIO")] == "3V3"
+    assert conns[("U3", "2")] == "3V3"
+    assert conns[("U4", "8")] == "3V3"
+    assert conns[("U4", "6")] == "3V3"
 
 
 def test_gpio2_and_gpio8_are_unused_or_nc(spec, conns):
     cmap = component_by_ref(spec)
     p = cmap["U1"]["pads"]
-    assert {str(x["number"]) for x in p} >= {"IO2", "IO8"}
-    assert conns[("U1", "IO2")] == "NC_GPIO2"
-    assert conns[("U1", "IO8")] == "NC_GPIO8"
+    assert {str(x["number"]) for x in p} >= {"5", "22"}
+    assert conns[("U1", "5")] == "NC_GPIO2"
+    assert conns[("U1", "22")] == "NC_GPIO8"
     rule = set(spec["electrical"]["rules"]["forbidden_gpio"])
     assert {2, 8} <= rule
     # No external component uses these pads as a signal destination.
@@ -75,8 +78,8 @@ def test_gpio2_and_gpio8_are_unused_or_nc(spec, conns):
 
 def test_cc1_cc2_have_independent_51k_termination(spec, conns):
     cmap = component_by_ref(spec)
-    assert conns[("J1", "CC1")] == "CC1"
-    assert conns[("J1", "CC2")] == "CC2"
+    assert conns[("J1", "A5")] == "CC1"
+    assert conns[("J1", "B5")] == "CC2"
     assert cmap["R_CC1"]["value"] == "5.1k"
     assert cmap["R_CC2"]["value"] == "5.1k"
     assert conns[("R_CC1", "1")] == "CC1" and conns[("R_CC1", "2")] == "GND"
@@ -85,10 +88,12 @@ def test_cc1_cc2_have_independent_51k_termination(spec, conns):
 
 
 def test_bmp280_csb_sdo_and_i2c_addresses(spec, conns):
-    assert conns[("U4", "CSB")] == "3V3"
-    assert conns[("U4", "SDO")] == "3V3"
-    assert conns[("U4", "SDA")] == "I2C_SDA"
-    assert conns[("U4", "SCL")] == "I2C_SCL"
+    assert conns[("U4", "2")] == "3V3"  # CSB
+    assert conns[("U4", "5")] == "3V3"  # SDO
+    assert conns[("U4", "3")] == "I2C_SDA"
+    assert conns[("U4", "4")] == "I2C_SCL"
+    assert conns[("U3", "4")] == "I2C_SDA"
+    assert conns[("U3", "3")] == "I2C_SCL"
     devices = spec["electrical"]["interfaces"]["i2c0"]["devices"]
     addresses = [d["address"] for d in devices]
     assert addresses == ["0x38", "0x77"]
@@ -96,31 +101,49 @@ def test_bmp280_csb_sdo_and_i2c_addresses(spec, conns):
 
 
 def test_uart_led_and_testpoints(spec, conns):
-    assert conns[("U1", "IO6")] == "UART_TX"
-    assert conns[("U1", "IO7")] == "UART_RX"
-    assert conns[("U1", "IO10")] == "RADAR_OUT"
-    assert conns[("J2", "TX")] == "UART_TX"
-    assert conns[("J2", "RX")] == "UART_RX"
+    assert conns[("U1", "20")] == "UART_TX"
+    assert conns[("U1", "21")] == "UART_RX"
+    assert conns[("U1", "16")] == "RADAR_OUT"
+    # UART TX/RX must be crossed at the HLK-LD2410C header:
+    # Radar TX (J2.TX) -> ESP32 RX (UART_RX / GPIO7), Radar RX (J2.RX) -> ESP32 TX (UART_TX / GPIO6).
+    assert conns[("J2", "TX")] == "UART_RX"
+    assert conns[("J2", "RX")] == "UART_TX"
     assert conns[("J2", "OUT")] == "RADAR_OUT"
-    assert conns[("U1", "IO3")] == "LED_K"
+    assert conns[("U1", "6")] == "LED_K"
     assert conns[("R_LED", "1")] == "LED_K"
     assert conns[("R_LED", "2")] == "LED_A"
-    assert conns[("D1", "A")] == "LED_A"
-    assert conns[("D1", "K")] == "GND"
-    assert conns[("U1", "IO20")] == "TP_U0RX"
-    assert conns[("U1", "IO21")] == "TP_U0TX"
-    assert conns[("U1", "IO18")] == "USB_DM"
-    assert conns[("U1", "IO19")] == "USB_DP"
+    assert conns[("D1", "2")] == "LED_A"  # LED_0603_1608Metric pin 2 = Anode
+    assert conns[("D1", "1")] == "GND"    # LED_0603_1608Metric pin 1 = Cathode
+    assert conns[("U1", "30")] == "TP_U0RX"
+    assert conns[("U1", "31")] == "TP_U0TX"
+    assert conns[("U1", "26")] == "USB_DM"
+    assert conns[("U1", "27")] == "USB_DP"
 
 
 def test_pcb_firmware_yaml_header_pins_are_zero_drift(spec):
     pcb = pcb_summary(PCB)
     u1 = next(fp for fp in pcb["footprints"] if fp["ref"] == "U1")
+    # Official Espressif ESP32-C3-MINI-1 datasheet pin number -> GPIO number
+    esp32_c3_mini_pin_to_gpio = {
+        "5": 2,
+        "6": 3,
+        "16": 10,
+        "18": 4,
+        "19": 5,
+        "20": 6,
+        "21": 7,
+        "22": 8,
+        "23": 9,
+        "26": 18,
+        "27": 19,
+        "30": 20,
+        "31": 21,
+    }
     pcb_pins = {}
     for pad in u1["pads"]:
-        m = re.match(r"^IO(\d+)$", str(pad["number"]))
-        if m:
-            pcb_pins[int(m.group(1))] = pad["net"]
+        pnum = str(pad["number"])
+        if pnum in esp32_c3_mini_pin_to_gpio:
+            pcb_pins[esp32_c3_mini_pin_to_gpio[pnum]] = pad["net"]
 
     header = HDR.read_text(encoding="utf-8")
     header_pins = {
@@ -195,12 +218,15 @@ def test_routing_plan_uses_both_layers_and_required_widths(spec):
     nets = {n["name"] for n in spec["electrical"]["nets"]}
     for seg in segments:
         assert seg["net"] in nets
-        if seg["net"] in ("5V_VBUS", "3V3"):
-            assert 0.5 <= seg["width"] <= 0.6
-        elif seg["net"] == "GND":
+        if seg["net"] == "5V_VBUS":
             assert 0.45 <= seg["width"] <= 0.6
+        elif seg["net"] == "3V3":
+            # Main 3V3 trunks are 0.5 mm; short 0.35 mm fanout neckdowns match 0.35 mm BMP280 pads.
+            assert 0.35 <= seg["width"] <= 0.6
+        elif seg["net"] == "GND":
+            assert 0.4 <= seg["width"] <= 0.6
         else:
-            assert 0.2 <= seg["width"] <= 0.25
+            assert 0.15 <= seg["width"] <= 0.25
     for via in vias:
         assert via["net"] in nets
         assert via["size"] == 0.6
@@ -236,9 +262,13 @@ def test_generated_esphome_yaml_has_single_sensor_block():
     import re
     import yaml
     text = FW.read_text(encoding="utf-8")
+    assert "id(radar).distance" not in text
     text = re.sub(r"!secret\s+[A-Za-z0-9_]+", "placeholder", text)
     config = yaml.safe_load(text)
-    assert len(config["sensor"]) == 4
+    assert len(config["sensor"]) == 3
     assert [s.get("platform") for s in config["sensor"]] == [
-        "aht20", "bmp280_i2c", "template", "ld2410"
+        "aht20", "bmp280_i2c", "ld2410"
     ]
+    boot_bs = next(b for b in config["binary_sensor"] if b.get("name") == "BOOT Button")
+    assert boot_bs["pin"]["mode"]["pullup"] is True
+    assert boot_bs["pin"]["inverted"] is True

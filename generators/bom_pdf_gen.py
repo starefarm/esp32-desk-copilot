@@ -52,19 +52,28 @@ def draw_board(c: canvas.Canvas, spec: dict, ox: float, oy: float) -> None:
     def Y(v: float) -> float:
         return oy + (spec["board"]["height_mm"] - v) * s
 
-    # Board outline
+    # Board outline including the left-edge 2.0 mm thermal U-slot notch
+    th = spec["keepouts"]["thermal"]
+    slot = th["slot"]
+    bw = spec["board"]["width_mm"]
+    bh = spec["board"]["height_mm"]
+    rc = spec["board"]["corner_radius_mm"]
     c.saveState()
     c.setLineWidth(1.0)
     p = c.beginPath()
-    p.moveTo(X(r), Y(0))
-    p.lineTo(X(spec["board"]["width_mm"] - r), Y(0))
-    p.arcTo(X(spec["board"]["width_mm"] - 2 * r), Y(0), X(spec["board"]["width_mm"]), Y(2 * r), startAng=90, extent=-90)
-    p.lineTo(X(spec["board"]["width_mm"]), Y(spec["board"]["height_mm"] - r))
-    p.arcTo(X(spec["board"]["width_mm"] - 2 * r), Y(spec["board"]["height_mm"] - 2 * r), X(spec["board"]["width_mm"]), Y(spec["board"]["height_mm"]), startAng=0, extent=-90)
-    p.lineTo(X(r), Y(spec["board"]["height_mm"]))
-    p.arcTo(X(0), Y(spec["board"]["height_mm"] - 2 * r), X(2 * r), Y(spec["board"]["height_mm"]), startAng=270, extent=-90)
-    p.lineTo(X(0), Y(r))
-    p.arcTo(X(0), Y(0), X(2 * r), Y(2 * r), startAng=180, extent=-90)
+    p.moveTo(X(rc), Y(0))
+    p.lineTo(X(bw - rc), Y(0))
+    p.arcTo(X(bw - 2 * rc), Y(0), X(bw), Y(2 * rc), startAng=90, extent=-90)
+    p.lineTo(X(bw), Y(bh - rc))
+    p.arcTo(X(bw - 2 * rc), Y(bh - 2 * rc), X(bw), Y(bh), startAng=0, extent=-90)
+    p.lineTo(X(rc), Y(bh))
+    p.arcTo(X(0), Y(bh - 2 * rc), X(2 * rc), Y(bh), startAng=270, extent=-90)
+    p.lineTo(X(0), Y(slot["y2_mm"]))
+    p.lineTo(X(slot["x2_mm"]), Y(slot["y2_mm"]))
+    p.lineTo(X(slot["x2_mm"]), Y(slot["y1_mm"]))
+    p.lineTo(X(0), Y(slot["y1_mm"]))
+    p.lineTo(X(0), Y(rc))
+    p.arcTo(X(0), Y(0), X(2 * rc), Y(2 * rc), startAng=180, extent=-90)
     c.drawPath(p, fill=0, stroke=1)
     c.restoreState()
 
@@ -77,15 +86,11 @@ def draw_board(c: canvas.Canvas, spec: dict, ox: float, oy: float) -> None:
     pdf_text(c, X(0.7), Y(5.1), "ANTENNA KEEP-OUT  Y=0..6 mm", 6.2, True)
     c.restoreState()
 
-    th = spec["keepouts"]["thermal"]
-    slot = th["slot"]
     c.saveState()
-    c.setFillColorRGB(1, 1, 1)
-    c.rect(X(slot["x1_mm"]), Y(slot["y2_mm"]), (slot["x2_mm"] - slot["x1_mm"]) * s, (slot["y2_mm"] - slot["y1_mm"]) * s, fill=1, stroke=0)
     c.setStrokeColorRGB(0, 0, 0)
     c.setDash(3, 2)
     c.rect(X(th["island"]["x1_mm"]), Y(th["island"]["y2_mm"]), (th["island"]["x2_mm"] - th["island"]["x1_mm"]) * s, (th["island"]["y2_mm"] - th["island"]["y1_mm"]) * s, fill=0, stroke=1)
-    pdf_text(c, X(17.1), Y(37.0), "THERMAL SLOT 2.0", 5.8, True)
+    pdf_text(c, X(slot["x2_mm"] / 2.0), Y(slot["y2_mm"] - 0.55), "THERMAL SLOT 2.0 mm", 5.2, True, "center")
     c.restoreState()
 
     radar = spec["mechanical"]["radar"]["draft_envelope"]
@@ -110,11 +115,18 @@ def draw_board(c: canvas.Canvas, spec: dict, ox: float, oy: float) -> None:
         else:
             c.setStrokeColorRGB(0.1, 0.35, 0.7)
             c.rect(X(b["x1"]), Y(b["y2"]), (b["x2"] - b["x1"]) * s, (b["y2"] - b["y1"]) * s, fill=0, stroke=1)
+        comp_rot = abs(float(comp.get("rotation_deg", 0))) % 180
         for pad in comp["pads"]:
             from common import pad_center
             px, py = pad_center(comp, pad)
+            pw, ph = float(pad["w_mm"]), float(pad["h_mm"])
+            if comp_rot == 90:
+                pw, ph = ph, pw
             c.setFillColorRGB(0.75, 0.75, 0.78)
-            c.circle(X(px), Y(py), max(pad["w_mm"], pad["h_mm"]) * s * 0.45, fill=1, stroke=0)
+            if pad.get("shape") == "circle":
+                c.circle(X(px), Y(py), max(pw, ph) * s * 0.5, fill=1, stroke=0)
+            else:
+                c.rect(X(px - pw / 2), Y(py + ph / 2), pw * s, ph * s, fill=1, stroke=0)
         pdf_text(c, X(comp["x_mm"]), Y(comp["y_mm"]) + 2.0, comp["ref"], 5.6, True, "center")
         c.restoreState()
 

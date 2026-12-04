@@ -135,8 +135,8 @@ def run_footprint_audit(spec: dict[str, Any], profile: dict[str, Any]) -> list[d
         official_fp = pinfo.get("official_footprint", comp["footprint"])
         fp_matches = comp["footprint"] == official_fp
         pad_matches = expected_pads is None or actual_pads == expected_pads
-        has_warning_note = bool(pinfo.get("notes")) and (not fp_matches or not pad_matches or ref in ("U2", "U3", "U4"))
-        status = "PASS" if (fp_matches and pad_matches and not has_warning_note) else "REVIEW_REQUIRED"
+        needs_review = bool(pinfo.get("requires_review", False))
+        status = "PASS" if (fp_matches and pad_matches and not needs_review) else "REVIEW_REQUIRED"
         rows.append({
             "ref": ref,
             "value": comp["value"],

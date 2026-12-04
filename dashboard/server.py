@@ -9,6 +9,7 @@ Endpoints
 """
 
 import json
+import math
 import os
 import sqlite3
 import threading
@@ -344,6 +345,9 @@ class Handler(BaseHTTPRequestHandler):
     def _location(self):
         try:
             length = int(self.headers.get("Content-Length") or 0)
+            if length < 0 or length > 4096:
+                self._json({"ok": False, "error": "bad content length"}, 400)
+                return
             body = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
         except Exception:
             self._json({"ok": False, "error": "invalid json"}, 400)
@@ -368,6 +372,8 @@ class Handler(BaseHTTPRequestHandler):
                 return
         try:
             lat = float(lat); lon = float(lon)
+            if not (math.isfinite(lat) and math.isfinite(lon) and -90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+                raise ValueError("lat/lon out of range")
         except (TypeError, ValueError):
             self._json({"ok": False, "error": "provide city or lat/lon"}, 400)
             return
@@ -384,7 +390,11 @@ class Handler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
-            length = 0
+            self._json({"ok": False, "error": "bad content length"}, 400)
+            return
+        if length < 0 or length > 4096:
+            self._json({"ok": False, "error": "bad content length"}, 400)
+            return
         try:
             body = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
         except Exception:
@@ -394,11 +404,15 @@ class Handler(BaseHTTPRequestHandler):
         mode = body.get("mode")
         try:
             if ("temp_offset" in body) or ("humi_offset" in body):
+                t_off = float(body["temp_offset"]) if "temp_offset" in body else None
+                h_off = float(body["humi_offset"]) if "humi_offset" in body else None
+                if (t_off is not None and not math.isfinite(t_off)) or (h_off is not None and not math.isfinite(h_off)):
+                    raise ValueError("offset must be finite")
                 with _cfg_lock:
-                    if "temp_offset" in body:
-                        _cfg["temp_offset"] = max(-20.0, min(20.0, float(body["temp_offset"])))
-                    if "humi_offset" in body:
-                        _cfg["humi_offset"] = max(-50.0, min(50.0, float(body["humi_offset"])))
+                    if t_off is not None:
+                        _cfg["temp_offset"] = max(-20.0, min(20.0, t_off))
+                    if h_off is not None:
+                        _cfg["humi_offset"] = max(-50.0, min(50.0, h_off))
                     save_config()
                 self._json({"ok": True, "temp_offset": _cfg["temp_offset"],
                             "humi_offset": _cfg["humi_offset"]})
@@ -482,6 +496,10 @@ class Handler(BaseHTTPRequestHandler):
             pres = float(data["pres"])
             presence = None if data.get("presence") is None else bool(data["presence"])
             distance_cm = None if data.get("distance_cm") is None else float(data["distance_cm"])
+            if not (math.isfinite(temp) and math.isfinite(humi) and math.isfinite(pres)):
+                raise ValueError("non-finite reading")
+            if distance_cm is not None and not math.isfinite(distance_cm):
+                raise ValueError("non-finite distance_cm")
         except (UnicodeDecodeError, ValueError, KeyError, TypeError):
             self._json({"error": "invalid json"}, 400)
             return

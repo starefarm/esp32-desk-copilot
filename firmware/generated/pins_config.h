@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 #define BOARD_NAME "esp32_desk_copilot"
-#define BOARD_REVISION "A"
+#define BOARD_REVISION "B"
 
 #define PIN_I2C_SDA GPIO_NUM_4
 #define PIN_I2C_SCL GPIO_NUM_5

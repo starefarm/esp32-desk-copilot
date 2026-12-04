@@ -38,6 +38,7 @@ from common import (
     component_by_ref,
     components,
     find_kicad_cli,
+    kicad_pad_number,
     load_spec,
     net_names,
     pad_center,
@@ -108,6 +109,7 @@ def project_json(spec: dict[str, Any]) -> dict[str, Any]:
                 "rules": {
                     "min_copper_edge_clearance": min(0.25, spec["clearance_rules"]["edge_clearance_mm"]),
                     "min_clearance": spec["fabrication"]["min_clearance_mm"],
+                    "min_hole_clearance": 0.18,
                     "min_track_width": spec["fabrication"]["min_trace_width_mm"],
                     "min_via_diameter": 0.6,
                     "min_via_drill": spec["fabrication"]["min_via_drill_mm"],
@@ -119,10 +121,10 @@ def project_json(spec: dict[str, Any]) -> dict[str, Any]:
         "meta": {"filename": PRO.name, "version": 1},
         "net_settings": {
             "classes": [
-                {"name": "Default", "clearance": 0.2, "track_width": 0.2, "via_diameter": 0.6, "via_drill": 0.3, "wire_width": 6, "bus_width": 12},
-                {"name": "Power", "clearance": 0.25, "track_width": 0.55, "via_diameter": 0.6, "via_drill": 0.3, "wire_width": 6, "bus_width": 12},
-                {"name": "Ground", "clearance": 0.25, "track_width": 0.5, "via_diameter": 0.6, "via_drill": 0.3, "wire_width": 6, "bus_width": 12},
-                {"name": "USB", "clearance": 0.2, "track_width": 0.25, "via_diameter": 0.6, "via_drill": 0.3, "wire_width": 6, "bus_width": 12},
+                {"name": "Default", "clearance": spec["fabrication"]["min_clearance_mm"], "track_width": 0.2, "via_diameter": 0.6, "via_drill": 0.3, "wire_width": 6, "bus_width": 12},
+                {"name": "Power", "clearance": 0.18, "track_width": 0.5, "via_diameter": 0.6, "via_drill": 0.3, "wire_width": 6, "bus_width": 12},
+                {"name": "Ground", "clearance": 0.18, "track_width": 0.45, "via_diameter": 0.6, "via_drill": 0.3, "wire_width": 6, "bus_width": 12},
+                {"name": "USB", "clearance": spec["fabrication"]["min_clearance_mm"], "track_width": 0.2, "via_diameter": 0.6, "via_drill": 0.3, "wire_width": 6, "bus_width": 12},
             ],
             "meta": {"version": 4},
             "net_colors": None,
@@ -233,7 +235,7 @@ def footprint_node(spec: dict[str, Any], comp: dict[str, Any], nets: dict[str, i
         prop.append(SNode(["uuid", uid()]))
         prop.append(SNode(["effects", SNode(["font", SNode(["size", 0.7, 0.7]), SNode(["thickness", 0.12])])]))
         fp.append(prop)
-    fp.append(SNode(["attr", "smd" if not any(p.get("hole_mm") for p in comp["pads"]) else "through_hole"]))
+    fp.append(SNode(["attr", "smd" if not any(p.get("hole_mm") and p.get("plated", False) for p in comp["pads"]) else "through_hole"]))
     # Emit self-contained courtyard, Fab outline, and DRC-safe silkscreen body
     # outlines directly from the SSOT geometry (zero host library dependency).
     w, h = float(comp["width_mm"]), float(comp["height_mm"])
@@ -256,59 +258,54 @@ def footprint_node(spec: dict[str, Any], comp: dict[str, Any], nets: dict[str, i
             SNode(["fill", "solid"]), SNode(["layer", q(silk)]), SNode(["uuid", uid()]),
         ]))
 
-    # Silkscreen body graphics tailored to each footprint class so every part
-    # has crisp, readable assembly outlines without violating silk_over_copper
+    # Silkscreen body graphics tailored to each official Rev B footprint so every
+    # part has crisp, readable assembly outlines without violating silk_over_copper
     # or silk_edge_clearance.
     if ref == "U1":
-        # ESP32-C3-MINI-1-N4 outer outline (inset top by 0.45 mm for edge clearance)
-        top_y = -h / 2 + 0.45
-        bot_y = h / 2
-        lx, rx = -w / 2, w / 2
+        # ESP32-C3-MINI-1-N4 outer outline (13.2 x 16.6 mm, inset clear of all 61 LGA pads)
+        top_y = -h / 2 + 0.15
+        bot_y = h / 2 + 0.1
+        lx, rx = -w / 2 - 0.1, w / 2 + 0.1
         _silk_line(lx, top_y, rx, top_y, 0.15)
         _silk_line(lx, top_y, lx, bot_y, 0.15)
         _silk_line(rx, top_y, rx, bot_y, 0.15)
         _silk_line(lx, bot_y, rx, bot_y, 0.15)
-        # Dashed antenna boundary marker at board Y=6.0 mm (local y = 6.0 - 8.3 = -2.3)
-        ant_y = round(spec["keepouts"]["antenna"]["y2_mm"] - y, 3)
+        # Dashed antenna boundary marker strictly above top LGA pad edge (y_local = -3.05)
+        ant_y = -3.05
         for seg_x in (-6.0, -4.0, -2.0, 0.0, 2.0, 4.0):
             _silk_line(seg_x, ant_y, seg_x + 1.2, ant_y, 0.12)
-        # Pin-1 indicator near 3V3 pad (-5.0, 5.3)
-        _silk_dot(-6.05, 5.3, 0.22)
+        # Pin-1 indicator next to Pin 1 at (-5.9, -1.3)
+        _silk_dot(-7.1, -1.3, 0.2)
     elif ref == "J1":
-        # 16P USB-C side-entry body outline on right/top/bottom (clear of X=0 edge & shield holes)
-        _silk_line(-3.1, -4.5, 3.6, -4.5, 0.14)
-        _silk_line(-3.1, 4.5, 3.6, 4.5, 0.14)
-        _silk_line(3.6, -4.5, 3.6, -1.0, 0.14)
-        _silk_line(3.6, 1.0, 3.6, 4.5, 0.14)
+        # GCT USB4110 local coords: pins at y=-3.68, shield pads at x=±5.11, y=-3.105/+0.825
+        # Place clean side brackets between front & rear shield pads (clear of copper & board edge)
+        _silk_line(-4.55, -1.75, -4.55, -0.55, 0.14)
+        _silk_line(4.55, -1.75, 4.55, -0.55, 0.14)
+        _silk_line(-3.4, 2.25, 3.4, 2.25, 0.14)
     elif ref == "U2":
-        # AP2112K-3.3 SOT-23-5 top/left/right brackets clearing pads + pin-1 dot
-        _silk_line(-0.35, -1.5, 0.35, -1.5, 0.12)
-        _silk_dot(-1.6, -1.0, 0.16)
+        # AP2112K-3.3 JEDEC SOT-23-5 top/bottom brackets clearing pads + pin-1 dot
+        _silk_line(-0.25, -1.45, 0.25, -1.45, 0.12)
+        _silk_line(-0.25, 1.45, 0.25, 1.45, 0.12)
+        _silk_dot(-2.2, -0.95, 0.16)
     elif ref == "U3":
-        # AHT20 3.0x3.0 mm top/bottom rails + pin-1 (SDA) dot
-        _silk_line(-0.85, -1.55, 0.85, -1.55, 0.12)
-        _silk_line(-0.85, 1.55, 0.85, 1.55, 0.12)
-        _silk_dot(-2.15, -0.95, 0.16)
+        # AHT20 3.0x3.0 mm SMD-6 top/bottom rails + pin-1 dot
+        _silk_line(-0.65, -1.55, 0.65, -1.55, 0.12)
+        _silk_line(-0.65, 1.55, 0.65, 1.55, 0.12)
+        _silk_dot(-2.0, -1.0, 0.16)
     elif ref == "U4":
-        # BMP280 LGA-8 corner ticks + pin-1 dot (clear of top/bottom VDDIO/NC8 pads)
-        _silk_line(-1.1, -1.45, -0.55, -1.45, 0.12)
-        _silk_line(0.55, -1.45, 1.1, -1.45, 0.12)
-        _silk_line(-1.1, 1.45, -0.55, 1.45, 0.12)
-        _silk_line(0.55, 1.45, 1.1, 1.45, 0.12)
-        _silk_dot(-1.6, -0.9, 0.15)
+        # Bosch BMP280 LGA-8 left/right brackets + pin-1 dot
+        _silk_line(-1.48, -0.35, -1.48, 0.35, 0.12)
+        _silk_line(1.48, -0.35, 1.48, 0.35, 0.12)
+        _silk_dot(-1.55, -0.8, 0.15)
     elif ref in ("SW1", "SW2"):
-        # Tactile switch top & bottom housing outlines
-        _silk_line(-1.6, -1.55, 1.6, -1.55, 0.12)
-        _silk_line(-1.6, 1.55, 1.6, 1.55, 0.12)
-        _silk_line(-1.6, -1.55, -1.6, -0.75, 0.12)
-        _silk_line(1.6, -1.55, 1.6, -0.75, 0.12)
-        _silk_line(-1.6, 0.75, -1.6, 1.55, 0.12)
-        _silk_line(1.6, 0.75, 1.6, 1.55, 0.12)
+        # Omron B3U-1000P top & bottom housing rails (clear of pads at x=±1.7)
+        _silk_line(-1.1, -1.35, 1.1, -1.35, 0.12)
+        _silk_line(-1.1, 1.35, 1.1, 1.35, 0.12)
     elif ref == "D1":
-        # LED 0603 body rails + prominent cathode bar on +X (K)
-        _silk_line(-0.22, -0.62, 0.22, -0.62, 0.12)
-        _silk_line(-0.22, 0.62, 0.22, 0.62, 0.12)
-        _silk_line(1.52, -0.6, 1.52, 0.6, 0.18)
+        # LED 0603 body rails + prominent cathode bar on -X (Pin 1 = K)
+        _silk_line(-0.18, -0.72, 0.18, -0.72, 0.12)
+        _silk_line(-0.18, 0.72, 0.18, 0.72, 0.12)
+        _silk_line(-1.52, -0.58, -1.52, 0.58, 0.18)
     elif ref == "J2":
         # Back-side 1x5P 2.54mm header shroud outline + Pin 1 (TX) indicator
         _silk_line(-6.35, -1.27, 6.35, -1.27, 0.14)
@@ -318,8 +315,8 @@ def footprint_node(spec: dict[str, Any], comp: dict[str, Any], nets: dict[str, i
         _silk_dot(-6.75, -1.1, 0.2)
     elif ref.startswith(("R_", "C_")):
         # Clean IPC-style top/bottom silkscreen bars between the two SMD pads
-        bar_x = 0.16 if w <= 1.7 else 0.18
-        bar_y = round(h / 2 + 0.22, 3)
+        bar_x = 0.22 if w <= 2.6 else 0.26
+        bar_y = 0.62 if w <= 2.6 else 0.94
         _silk_line(-bar_x, -bar_y, bar_x, -bar_y, 0.12)
         _silk_line(-bar_x, bar_y, bar_x, bar_y, 0.12)
     # Reference designator on the assembly side. Hidden Fab properties above
@@ -352,17 +349,25 @@ def footprint_node(spec: dict[str, Any], comp: dict[str, Any], nets: dict[str, i
 
     for pad in comp["pads"]:
         num = str(pad["number"])
+        knum = kicad_pad_number(pad)
         shape = pad.get("shape", "rect")
         px, py = float(pad["x_mm"]), float(pad["y_mm"])
+        pad_abs_angle = (angle + float(pad.get("rotation_deg", 0))) % 360
         through = pad.get("hole_mm") is not None
-        npth = through and comp["ref"].startswith("H") and not pad.get("plated", False)
-        node = SNode(["pad", num, ("np_thru_hole" if npth else ("thru_hole" if through else "smd")), shape, SNode(["at", px, py, 0]), SNode(["size", float(pad["w_mm"]), float(pad["h_mm"])])])
+        npth = through and not pad.get("plated", False)
+        node = SNode([
+            "pad",
+            q(knum),
+            ("np_thru_hole" if npth else ("thru_hole" if through else "smd")),
+            shape,
+            SNode(["at", px, py, pad_abs_angle]),
+            SNode(["size", float(pad["w_mm"]), float(pad["h_mm"])]),
+        ])
+        if shape == "roundrect":
+            node.append(SNode(["roundrect_rratio", 0.25]))
         if through:
             node.append(SNode(["drill", float(pad["hole_mm"])]))
-            if npth:
-                node.append(SNode(["layers", q("*.Cu"), q("*.Mask")]))
-            else:
-                node.append(SNode(["layers", q("*.Cu"), q("*.Mask")]))
+            node.append(SNode(["layers", q("*.Cu"), q("*.Mask")]))
             node.append(SNode(["remove_unused_layers", "no"]))
         else:
             if pad.get("copper", True):
@@ -372,7 +377,7 @@ def footprint_node(spec: dict[str, Any], comp: dict[str, Any], nets: dict[str, i
                 # aperture: it would form a solder-mask bridge to nearby
                 # routed signal copper even though the pad has no copper.
                 node.append(SNode(["layers", q("F.Fab") if comp["side"] == "front" else q("B.Fab")]))
-        if num in [str(p["number"]) for p in comp["pads"]]:
+        if not npth:
             net = connections.get((ref, num))
             if net:
                 node.append(SNode(["net", nets[net], q(net)]))
@@ -436,7 +441,7 @@ def board_graphics(spec: dict[str, Any], connections: dict[tuple[str, str], str]
     out.append(SNode(["gr_text", q("HLK-LD2410C 16 x 22"), SNode(["at", radar["x1_mm"] + 5.3, radar["y2_mm"] - 1.0, 0]), SNode(["layer", q("B.Fab")]), SNode(["uuid", uid()]), SNode(["effects", SNode(["font", SNode(["size", 0.65, 0.65]), SNode(["thickness", 0.1])]), SNode(["justify", "mirror"])])]))
     # Board-level silkscreen legends in guaranteed copper-free areas:
     # - Front top antenna keepout band (non-conductive silkscreen only)
-    out.append(SNode(["gr_text", q("ANTENNA"), SNode(["at", 13.0, 3.2, 0]), SNode(["layer", q("F.SilkS")]), SNode(["uuid", uid()]), SNode(["effects", SNode(["font", SNode(["size", 0.9, 0.9]), SNode(["thickness", 0.14])])])]))
+    out.append(SNode(["gr_text", q("ANTENNA"), SNode(["at", 14.0, 3.2, 0]), SNode(["layer", q("F.SilkS")]), SNode(["uuid", uid()]), SNode(["effects", SNode(["font", SNode(["size", 0.9, 0.9]), SNode(["thickness", 0.14])])])]))
     # - Back bottom thermal island (B.Cu is completely empty here)
     title = spec["project"]["title"]
     rev = spec["project"]["revision"]
@@ -455,8 +460,8 @@ def _zone(spec: dict[str, Any], net: SNode, polygon: list[tuple[float, float]], 
         SNode(["layer", q(layers[0])] if len(layers) == 1 else SNode(["layers", *[q(x) for x in layers]])),
         SNode(["uuid", uid()]), SNode(["hatch", "edge", 0.5]), SNode(["priority", priority]),
         # Solid pad connections avoid starved thermals on this small board.
-        SNode(["connect_pads", "yes", SNode(["clearance", 0.2])]),
-        SNode(["min_thickness", 0.2]),
+        SNode(["connect_pads", "yes", SNode(["clearance", 0.18])]),
+        SNode(["min_thickness", 0.18]),
         SNode(["fill", "yes", SNode(["island_removal_mode", 0])]),
         SNode(["polygon", pts]),
     ])

@@ -2,7 +2,7 @@ schema_version: 1.0.0
 project:
   name: esp32_desk_copilot
   title: ESP32 Desk Copilot
-  revision: A
+  revision: B
   company: Inspire Lab
 board:
   width_mm: 28.0
@@ -38,8 +38,8 @@ board:
     plated: false
 fabrication:
   copper_weight_oz: 1
-  min_trace_width_mm: 0.2
-  min_clearance_mm: 0.2
+  min_trace_width_mm: 0.15
+  min_clearance_mm: 0.15
   min_via_drill_mm: 0.3
 keepouts:
   antenna:
@@ -78,13 +78,13 @@ electrical:
   power_domains:
     5V_VBUS:
       nominal_v: 5.0
-      source: J1.VBUS
+      source: J1.A4
     3V3:
       nominal_v: 3.3
       source: U2.VOUT
     GND:
       nominal_v: 0.0
-      source: J1.GND
+      source: J1.A1
   nets:
   - name: 5V_VBUS
     kind: power
@@ -148,28 +148,58 @@ electrical:
     color: '#9E9E9E'
   connections:
   - component: J1
-    pin: VBUS
+    pin: A1
+    net: GND
+  - component: J1
+    pin: B12
+    net: GND
+  - component: J1
+    pin: A12
+    net: GND
+  - component: J1
+    pin: B1
+    net: GND
+  - component: J1
+    pin: A4
     net: 5V_VBUS
   - component: J1
-    pin: GND
-    net: GND
+    pin: B9
+    net: 5V_VBUS
   - component: J1
-    pin: D-
-    net: USB_DM
+    pin: A9
+    net: 5V_VBUS
   - component: J1
-    pin: D+
-    net: USB_DP
+    pin: B4
+    net: 5V_VBUS
   - component: J1
-    pin: CC1
+    pin: A5
     net: CC1
   - component: J1
-    pin: CC2
+    pin: B5
     net: CC2
   - component: J1
-    pin: SHIELD_1
+    pin: A6
+    net: USB_DP
+  - component: J1
+    pin: B6
+    net: USB_DP
+  - component: J1
+    pin: A7
+    net: USB_DM
+  - component: J1
+    pin: B7
+    net: USB_DM
+  - component: J1
+    pin: SH1
     net: GND
   - component: J1
-    pin: SHIELD_2
+    pin: SH2
+    net: GND
+  - component: J1
+    pin: SH3
+    net: GND
+  - component: J1
+    pin: SH4
     net: GND
   - component: R_CC1
     pin: '1'
@@ -214,56 +244,140 @@ electrical:
     pin: '2'
     net: GND
   - component: U1
-    pin: 3V3
-    net: 3V3
-  - component: U1
-    pin: GND
+    pin: '1'
     net: GND
   - component: U1
-    pin: EN
-    net: EN
+    pin: '2'
+    net: GND
   - component: U1
-    pin: IO2
+    pin: '3'
+    net: 3V3
+  - component: U1
+    pin: '5'
     net: NC_GPIO2
   - component: U1
-    pin: IO8
-    net: NC_GPIO8
-  - component: U1
-    pin: IO3
+    pin: '6'
     net: LED_K
   - component: U1
-    pin: IO4
-    net: I2C_SDA
+    pin: '8'
+    net: EN
   - component: U1
-    pin: IO5
-    net: I2C_SCL
+    pin: '11'
+    net: GND
   - component: U1
-    pin: IO6
-    net: UART_TX
+    pin: '14'
+    net: GND
   - component: U1
-    pin: IO7
-    net: UART_RX
-  - component: U1
-    pin: IO9
-    net: BOOT
-  - component: U1
-    pin: IO10
+    pin: '16'
     net: RADAR_OUT
   - component: U1
-    pin: IO18
+    pin: '18'
+    net: I2C_SDA
+  - component: U1
+    pin: '19'
+    net: I2C_SCL
+  - component: U1
+    pin: '20'
+    net: UART_TX
+  - component: U1
+    pin: '21'
+    net: UART_RX
+  - component: U1
+    pin: '22'
+    net: NC_GPIO8
+  - component: U1
+    pin: '23'
+    net: BOOT
+  - component: U1
+    pin: '26'
     net: USB_DM
   - component: U1
-    pin: IO19
+    pin: '27'
     net: USB_DP
   - component: U1
-    pin: IO20
+    pin: '30'
     net: TP_U0RX
   - component: U1
-    pin: IO21
+    pin: '31'
     net: TP_U0TX
   - component: U1
-    pin: BOOT
-    net: BOOT
+    pin: '36'
+    net: GND
+  - component: U1
+    pin: '37'
+    net: GND
+  - component: U1
+    pin: '38'
+    net: GND
+  - component: U1
+    pin: '39'
+    net: GND
+  - component: U1
+    pin: '40'
+    net: GND
+  - component: U1
+    pin: '41'
+    net: GND
+  - component: U1
+    pin: '42'
+    net: GND
+  - component: U1
+    pin: '43'
+    net: GND
+  - component: U1
+    pin: '44'
+    net: GND
+  - component: U1
+    pin: '45'
+    net: GND
+  - component: U1
+    pin: '46'
+    net: GND
+  - component: U1
+    pin: '47'
+    net: GND
+  - component: U1
+    pin: '48'
+    net: GND
+  - component: U1
+    pin: '49_1'
+    net: GND
+  - component: U1
+    pin: '49_2'
+    net: GND
+  - component: U1
+    pin: '49_3'
+    net: GND
+  - component: U1
+    pin: '49_4'
+    net: GND
+  - component: U1
+    pin: '49_5'
+    net: GND
+  - component: U1
+    pin: '49_6'
+    net: GND
+  - component: U1
+    pin: '49_7'
+    net: GND
+  - component: U1
+    pin: '49_8'
+    net: GND
+  - component: U1
+    pin: '49_9'
+    net: GND
+  - component: U1
+    pin: '50'
+    net: GND
+  - component: U1
+    pin: '51'
+    net: GND
+  - component: U1
+    pin: '52'
+    net: GND
+  - component: U1
+    pin: '53'
+    net: GND
   - component: R_EN
     pin: '1'
     net: EN
@@ -301,16 +415,16 @@ electrical:
     pin: '2'
     net: 3V3
   - component: U3
-    pin: SDA
-    net: I2C_SDA
-  - component: U3
-    pin: SCL
-    net: I2C_SCL
-  - component: U3
-    pin: VDD
+    pin: '2'
     net: 3V3
   - component: U3
-    pin: GND
+    pin: '3'
+    net: I2C_SCL
+  - component: U3
+    pin: '4'
+    net: I2C_SDA
+  - component: U3
+    pin: '5'
     net: GND
   - component: C_AHT20
     pin: '1'
@@ -319,25 +433,28 @@ electrical:
     pin: '2'
     net: GND
   - component: U4
-    pin: SDA
-    net: I2C_SDA
-  - component: U4
-    pin: SCL
-    net: I2C_SCL
-  - component: U4
-    pin: VDDIO
-    net: 3V3
-  - component: U4
-    pin: VDD
-    net: 3V3
-  - component: U4
-    pin: GND
+    pin: '1'
     net: GND
   - component: U4
-    pin: CSB
+    pin: '2'
     net: 3V3
   - component: U4
-    pin: SDO
+    pin: '3'
+    net: I2C_SDA
+  - component: U4
+    pin: '4'
+    net: I2C_SCL
+  - component: U4
+    pin: '5'
+    net: 3V3
+  - component: U4
+    pin: '6'
+    net: 3V3
+  - component: U4
+    pin: '7'
+    net: GND
+  - component: U4
+    pin: '8'
     net: 3V3
   - component: C_BMP280
     pin: '1'
@@ -352,17 +469,17 @@ electrical:
     pin: '2'
     net: LED_A
   - component: D1
-    pin: A
+    pin: '2'
     net: LED_A
   - component: D1
-    pin: K
+    pin: '1'
     net: GND
   - component: J2
     pin: TX
-    net: UART_TX
+    net: UART_RX
   - component: J2
     pin: RX
-    net: UART_RX
+    net: UART_TX
   - component: J2
     pin: OUT
     net: RADAR_OUT
@@ -381,7 +498,8 @@ electrical:
   interfaces:
     usb:
       connector: J1
-      connector_type: 16P USB Type-C receptacle, side entry, USB 2.0
+      connector_type: 16P USB Type-C receptacle, all-SMD side entry (GCT USB4110),
+        USB 2.0
       pins:
         VBUS: VBUS
         GND: GND
@@ -485,2347 +603,1819 @@ electrical:
     - 8
   routing:
     segments:
-    - net: 3V3
-      layer: B.Cu
-      width: 0.55
-      x1: 19.6313
-      y1: 32.3733
-      x2: 20.151
-      y2: 31.8536
-    - net: 3V3
-      layer: B.Cu
-      width: 0.55
-      x1: 20.151
-      y1: 31.8536
-      x2: 20.207
-      y2: 31.7976
-    - net: 3V3
-      layer: B.Cu
-      width: 0.55
-      x1: 20.151
-      y1: 31.8536
-      x2: 25.1088
-      y2: 36.8115
-    - net: 3V3
-      layer: B.Cu
-      width: 0.55
-      x1: 20.207
-      y1: 31.7976
-      x2: 20.207
-      y2: 30.7606
-    - net: 3V3
-      layer: B.Cu
-      width: 0.55
-      x1: 20.4115
-      y1: 35.734
-      x2: 21.8483
-      y2: 35.734
-    - net: 3V3
-      layer: B.Cu
-      width: 0.55
-      x1: 21.8483
-      y1: 35.734
-      x2: 22.05
-      y2: 35.9357
-    - net: 3V3
-      layer: B.Cu
-      width: 0.55
-      x1: 22.05
-      y1: 35.9357
-      x2: 22.2713
-      y2: 35.9357
-    - net: 3V3
-      layer: B.Cu
-      width: 0.55
-      x1: 22.2713
-      y1: 35.9357
-      x2: 23.2767
-      y2: 36.9411
-    - net: 3V3
-      layer: B.Cu
-      width: 0.55
-      x1: 25.1088
-      y1: 36.8115
-      x2: 26.5725
-      y2: 36.8115
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 8.0
-      y1: 13.6
-      x2: 8.0
-      y2: 12.7483
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 8.35
-      y1: 45.75
-      x2: 8.35
-      y2: 46.1383
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 8.35
-      y1: 46.1383
-      x2: 14.7942
-      y2: 46.1383
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 10.0542
-      y1: 10.6941
-      x2: 8.0
-      y2: 12.7483
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 11.2064
-      y1: 28.0
-      x2: 10.8
-      y2: 28.0
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 12.1507
-      y1: 28.9443
-      x2: 11.2064
-      y2: 28.0
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 13.3557
-      y1: 28.9443
-      x2: 12.1507
-      y2: 28.9443
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 14.3
-      y1: 28.0
-      x2: 13.3557
-      y2: 28.9443
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 14.3
-      y1: 28.0
-      x2: 15.2744
-      y2: 27.0256
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 14.7942
-      y1: 46.1383
-      x2: 15.0
-      y2: 45.9325
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 15.0
-      y1: 45.9325
-      x2: 15.0
-      y2: 44.8
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 15.0
-      y1: 45.9325
-      x2: 16.2325
-      y2: 45.9325
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 15.2744
-      y1: 27.0256
-      x2: 16.8256
-      y2: 27.0256
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 16.2325
-      y1: 45.9325
-      x2: 17.5
-      y2: 47.2
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 16.8256
-      y1: 27.0256
-      x2: 17.8
-      y2: 28.0
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 17.8513
-      y1: 28.0
-      x2: 17.8
-      y2: 28.0
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 18.7189
-      y1: 48.4189
-      x2: 17.5
-      y2: 47.2
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 19.3207
-      y1: 34.7793
-      x2: 19.1
-      y2: 35.0
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 19.4568
-      y1: 32.5478
-      x2: 19.6313
-      y2: 32.3733
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 19.4568
-      y1: 34.7793
-      x2: 19.3207
-      y2: 34.7793
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 19.4568
-      y1: 34.7793
-      x2: 19.4568
-      y2: 32.5478
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 19.4568
-      y1: 34.7793
-      x2: 20.4115
-      y2: 35.734
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 19.4685
-      y1: 29.6172
-      x2: 17.8513
-      y2: 28.0
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 19.4685
-      y1: 30.2187
-      x2: 19.4685
-      y2: 29.6172
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 19.9484
-      y1: 30.6986
-      x2: 19.4685
-      y2: 30.2187
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 20.207
-      y1: 30.6986
-      x2: 19.9484
-      y2: 30.6986
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 20.207
-      y1: 30.6986
-      x2: 20.207
-      y2: 30.7606
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 20.6343
-      y1: 30.6986
-      x2: 20.207
-      y2: 30.6986
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 21.2
-      y1: 26.5
-      x2: 25.8267
-      y2: 21.8733
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 21.6233
-      y1: 45.6
-      x2: 21.6233
-      y2: 46.2267
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 21.6233
-      y1: 46.2267
-      x2: 21.5
-      y2: 46.35
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 21.7732
-      y1: 27.0732
-      x2: 21.2
-      y2: 26.5
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 21.8232
-      y1: 27.0732
-      x2: 21.7732
-      y2: 27.0732
-    - net: 3V3
-      layer: F.Cu
-      width: 0.5
-      x1: 21.9725
-      y1: 27.2225
-      x2: 21.8232
-      y2: 27.0732
-    - net: 3V3
-      layer: F.Cu
-      width: 0.5
-      x1: 22.0225
-      y1: 27.2225
-      x2: 21.9725
-      y2: 27.2225
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 22.0225
-      y1: 27.2225
-      x2: 22.3304
-      y2: 27.5304
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 22.3304
-      y1: 27.5304
-      x2: 22.3304
-      y2: 29.0025
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 22.3304
-      y1: 29.0025
-      x2: 20.6343
-      y2: 30.6986
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 22.45
-      y1: 44.4
-      x2: 22.45
-      y2: 45.0
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 22.45
-      y1: 44.4
-      x2: 23.2767
-      y2: 44.4
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 22.45
-      y1: 45.6
-      x2: 21.6233
-      y2: 45.6
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 22.45
-      y1: 45.6
-      x2: 22.45
-      y2: 45.0
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 22.7235
-      y1: 48.4189
-      x2: 18.7189
-      y2: 48.4189
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 23.2767
-      y1: 44.4
-      x2: 23.4311
-      y2: 44.2456
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 23.4311
-      y1: 37.0955
-      x2: 23.2767
-      y2: 36.9411
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 23.4311
-      y1: 44.2456
-      x2: 23.4311
-      y2: 37.0955
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 23.8708
-      y1: 10.6941
-      x2: 10.0542
-      y2: 10.6941
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 25.0
-      y1: 11.8233
-      x2: 23.8708
-      y2: 10.6941
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 25.0
-      y1: 12.8
-      x2: 25.0
-      y2: 11.8233
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 25.0
-      y1: 12.8
-      x2: 25.0
-      y2: 13.7767
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 25.5167
-      y1: 13.7767
-      x2: 25.0
-      y2: 13.7767
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 25.8267
-      y1: 14.0867
-      x2: 25.5167
-      y2: 13.7767
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 25.8267
-      y1: 21.8733
-      x2: 25.8267
-      y2: 14.0867
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 26.5725
-      y1: 36.8115
-      x2: 26.5725
-      y2: 44.5699
-    - net: 3V3
-      layer: F.Cu
-      width: 0.55
-      x1: 26.5725
-      y1: 44.5699
-      x2: 22.7235
-      y2: 48.4189
-    - net: 5V_VBUS
-      layer: B.Cu
-      width: 0.55
-      x1: 11.2421
-      y1: 23.5851
-      x2: 11.2421
-      y2: 24.3966
-    - net: 5V_VBUS
-      layer: B.Cu
-      width: 0.55
-      x1: 11.2421
-      y1: 24.3966
-      x2: 17.9688
-      y2: 31.1233
-    - net: 5V_VBUS
-      layer: B.Cu
-      width: 0.55
-      x1: 17.9688
-      y1: 31.1233
-      x2: 18.08
-      y2: 31.1233
-    - net: 5V_VBUS
-      layer: B.Cu
-      width: 0.55
-      x1: 18.08
-      y1: 31.8116
-      x2: 18.08
-      y2: 31.1233
-    - net: 5V_VBUS
-      layer: B.Cu
-      width: 0.55
-      x1: 18.08
-      y1: 32.5
-      x2: 18.08
-      y2: 31.8116
-    - net: 5V_VBUS
-      layer: B.Cu
-      width: 0.55
-      x1: 18.8031
-      y1: 25.0529
-      x2: 18.8031
-      y2: 25.7377
-    - net: 5V_VBUS
-      layer: B.Cu
-      width: 0.55
-      x1: 18.8031
-      y1: 25.7377
-      x2: 19.2237
-      y2: 26.1583
-    - net: 5V_VBUS
-      layer: B.Cu
-      width: 0.55
-      x1: 19.2237
-      y1: 26.1583
-      x2: 19.2237
-      y2: 30.6679
-    - net: 5V_VBUS
-      layer: B.Cu
-      width: 0.55
-      x1: 19.2237
-      y1: 30.6679
-      x2: 18.08
-      y2: 31.8116
-    - net: 5V_VBUS
-      layer: B.Cu
-      width: 0.55
-      x1: 23.87
-      y1: 19.0935
-      x2: 23.87
-      y2: 19.986
-    - net: 5V_VBUS
-      layer: B.Cu
-      width: 0.55
-      x1: 23.87
-      y1: 19.986
-      x2: 18.8031
-      y2: 25.0529
-    - net: 5V_VBUS
-      layer: F.Cu
-      width: 0.55
-      x1: 6.7
-      y1: 23.1069
-      x2: 6.7
-      y2: 22.0
-    - net: 5V_VBUS
-      layer: F.Cu
-      width: 0.55
-      x1: 7.53
-      y1: 23.9369
-      x2: 6.7
-      y2: 23.1069
-    - net: 5V_VBUS
-      layer: F.Cu
-      width: 0.55
-      x1: 10.8903
-      y1: 23.9369
-      x2: 7.53
-      y2: 23.9369
-    - net: 5V_VBUS
-      layer: F.Cu
-      width: 0.55
-      x1: 11.2421
-      y1: 23.5851
-      x2: 10.8903
-      y2: 23.9369
-    - net: 5V_VBUS
-      layer: F.Cu
-      width: 0.55
-      x1: 17.6
-      y1: 32.5
-      x2: 15.1
-      y2: 35.0
-    - net: 5V_VBUS
-      layer: F.Cu
-      width: 0.55
-      x1: 18.08
-      y1: 32.5
-      x2: 17.6
-      y2: 32.5
-    - net: 5V_VBUS
-      layer: F.Cu
-      width: 0.55
-      x1: 23.0
-      y1: 12.8
-      x2: 23.0
-      y2: 13.7767
-    - net: 5V_VBUS
-      layer: F.Cu
-      width: 0.55
-      x1: 23.6034
-      y1: 13.7767
-      x2: 23.0
-      y2: 13.7767
-    - net: 5V_VBUS
-      layer: F.Cu
-      width: 0.55
-      x1: 23.87
-      y1: 19.0935
-      x2: 24.0
-      y2: 18.9635
-    - net: 5V_VBUS
-      layer: F.Cu
-      width: 0.55
-      x1: 24.0
-      y1: 14.1733
-      x2: 23.6034
-      y2: 13.7767
-    - net: 5V_VBUS
-      layer: F.Cu
-      width: 0.55
-      x1: 24.0
-      y1: 15.1
-      x2: 24.0
-      y2: 14.1733
-    - net: 5V_VBUS
-      layer: F.Cu
-      width: 0.55
-      x1: 24.0
-      y1: 18.9635
-      x2: 24.0
-      y2: 15.1
-    - net: BOOT
+    - net: TP_U0TX
       layer: F.Cu
       width: 0.2
-      x1: 16.75
-      y1: 13.6
-      x2: 16.75
-      y2: 14.2267
-    - net: BOOT
+      x1: 17.2275
+      y1: 12.6708
+      x2: 19.2483
+      y2: 10.65
+    - net: TP_U0TX
       layer: F.Cu
       width: 0.2
-      x1: 16.75
-      y1: 14.2267
-      x2: 16.8966
-      y2: 14.3733
-    - net: BOOT
+      x1: 17.2275
+      y1: 13.9271
+      x2: 17.2275
+      y2: 12.6708
+    - net: TP_U0TX
       layer: F.Cu
       width: 0.2
-      x1: 16.8966
-      y1: 14.3733
-      x2: 17.375
-      y2: 14.3733
-    - net: BOOT
+      x1: 19.9
+      y1: 10.65
+      x2: 19.2483
+      y2: 10.65
+    - net: TP_U0TX
       layer: F.Cu
       width: 0.2
-      x1: 17.375
-      y1: 14.6064
-      x2: 17.375
-      y2: 14.3733
-    - net: BOOT
+      x1: 14.4833
+      y1: 28.7167
+      x2: 14.0
+      y2: 29.2
+    - net: TP_U0TX
       layer: F.Cu
       width: 0.2
-      x1: 17.375
-      y1: 14.6064
-      x2: 18.6
-      y2: 15.8314
-    - net: BOOT
+      x1: 14.4833
+      y1: 25.2837
+      x2: 14.4833
+      y2: 28.7167
+    - net: TP_U0TX
       layer: F.Cu
       width: 0.2
-      x1: 17.375
-      y1: 15.0
-      x2: 17.375
-      y2: 14.6064
-    - net: BOOT
-      layer: F.Cu
-      width: 0.2
-      x1: 18.6
-      y1: 15.8314
-      x2: 18.6
-      y2: 19.0
-    - net: CC1
-      layer: F.Cu
-      width: 0.2
-      x1: 3.2
-      y1: 29.0
-      x2: 4.3599
-      y2: 27.8401
-    - net: CC1
-      layer: F.Cu
-      width: 0.2
-      x1: 3.7353
-      y1: 23.4
-      x2: 3.5
-      y2: 23.4
-    - net: CC1
-      layer: F.Cu
-      width: 0.2
-      x1: 4.3599
-      y1: 24.0246
-      x2: 3.7353
-      y2: 23.4
-    - net: CC1
-      layer: F.Cu
-      width: 0.2
-      x1: 4.3599
-      y1: 27.8401
-      x2: 4.3599
-      y2: 24.0246
-    - net: CC2
-      layer: F.Cu
-      width: 0.2
-      x1: 6.2
-      y1: 24.6
-      x2: 5.0
-      y2: 23.4
-    - net: CC2
-      layer: F.Cu
-      width: 0.2
-      x1: 6.2
-      y1: 29.0
-      x2: 6.2
-      y2: 24.6
-    - net: EN
-      layer: F.Cu
-      width: 0.2
-      x1: 9.2
-      y1: 25.3508
-      x2: 9.2
-      y2: 28.0
-    - net: EN
-      layer: F.Cu
-      width: 0.2
-      x1: 9.25
-      y1: 12.9733
-      x2: 10.8947
-      y2: 11.3286
-    - net: EN
-      layer: F.Cu
-      width: 0.2
-      x1: 9.25
-      y1: 13.6
-      x2: 9.25
-      y2: 12.9733
-    - net: EN
-      layer: F.Cu
-      width: 0.2
-      x1: 9.7461
-      y1: 24.8047
-      x2: 9.2
-      y2: 25.3508
-    - net: EN
-      layer: F.Cu
-      width: 0.2
-      x1: 10.8947
-      y1: 11.3286
-      x2: 16.9209
-      y2: 11.3286
-    - net: EN
-      layer: F.Cu
-      width: 0.2
-      x1: 11.002
-      y1: 24.8047
-      x2: 9.7461
-      y2: 24.8047
-    - net: EN
-      layer: F.Cu
-      width: 0.2
-      x1: 12.6
-      y1: 20.8
-      x2: 13.4756
-      y2: 21.6756
-    - net: EN
-      layer: F.Cu
-      width: 0.2
-      x1: 13.4756
-      y1: 21.6756
-      x2: 13.4756
-      y2: 22.3311
-    - net: EN
-      layer: F.Cu
-      width: 0.2
-      x1: 13.4756
-      y1: 22.3311
-      x2: 11.002
-      y2: 24.8047
-    - net: EN
-      layer: F.Cu
-      width: 0.2
-      x1: 14.7454
-      y1: 22.3311
-      x2: 13.4756
-      y2: 22.3311
-    - net: EN
-      layer: F.Cu
-      width: 0.2
-      x1: 15.6054
-      y1: 23.1911
-      x2: 14.7454
-      y2: 22.3311
-    - net: EN
-      layer: F.Cu
-      width: 0.2
-      x1: 16.9209
-      y1: 11.3286
-      x2: 19.4291
-      y2: 13.8368
-    - net: EN
-      layer: F.Cu
-      width: 0.2
-      x1: 19.4291
-      y1: 13.8368
-      x2: 19.4291
-      y2: 19.3674
-    - net: EN
-      layer: F.Cu
-      width: 0.2
-      x1: 19.4291
-      y1: 19.3674
-      x2: 15.6054
-      y2: 23.1911
-    - net: EN
-      layer: F.Cu
-      width: 0.2
-      x1: 19.7
-      y1: 27.2857
-      x2: 15.6054
-      y2: 23.1911
-    - net: EN
-      layer: F.Cu
-      width: 0.2
-      x1: 19.7
-      y1: 28.0
-      x2: 19.7
-      y2: 27.2857
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 7.4347
-      y1: 43.438
-      x2: 7.4347
-      y2: 46.3251
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 7.4347
-      y1: 46.3251
-      x2: 10.3101
-      y2: 49.2005
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 7.7744
-      y1: 43.0983
-      x2: 7.4347
-      y2: 43.438
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 10.3101
-      y1: 49.2005
-      x2: 23.0921
-      y2: 49.2005
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 11.25
-      y1: 43.0983
-      x2: 7.7744
-      y2: 43.0983
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 11.25
-      y1: 43.85
-      x2: 11.25
-      y2: 43.0983
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 11.25
-      y1: 43.85
-      x2: 12.1017
-      y2: 43.85
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 12.9429
-      y1: 43.0088
-      x2: 12.1017
-      y2: 43.85
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 16.7
-      y1: 44.8
-      x2: 16.6
-      y2: 44.8
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 18.6571
-      y1: 43.0088
-      x2: 12.9429
-      y2: 43.0088
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 19.1
-      y1: 47.2
-      x2: 16.7
-      y2: 44.8
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 19.1
-      y1: 47.2
-      x2: 19.5018
-      y2: 47.6018
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 19.5018
-      y1: 47.6018
-      x2: 22.3857
-      y2: 47.6018
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 19.7483
-      y1: 44.1
-      x2: 18.6571
-      y2: 43.0088
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 20.55
-      y1: 44.1
-      x2: 19.7483
-      y2: 44.1
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 22.3857
-      y1: 47.6018
-      x2: 24.711
-      y2: 45.2765
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 23.0921
-      y1: 49.2005
-      x2: 27.3743
-      y2: 44.9183
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 24.711
-      y1: 35.2171
-      x2: 24.3249
-      y2: 34.831
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 24.711
-      y1: 45.2765
-      x2: 24.711
-      y2: 35.2171
-    - net: GND
-      layer: F.Cu
-      width: 0.5
-      x1: 27.3743
-      y1: 44.9183
-      x2: 27.3743
-      y2: 34.831
-    - net: I2C_SCL
+      x1: 14.8069
+      y1: 24.9601
+      x2: 14.4833
+      y2: 25.2837
+    - net: TP_U0TX
       layer: B.Cu
       width: 0.2
-      x1: 12.9799
-      y1: 11.977
-      x2: 13.3146
-      y2: 11.6423
-    - net: I2C_SCL
+      x1: 18.6307
+      y1: 21.1363
+      x2: 14.8069
+      y2: 24.9601
+    - net: TP_U0TX
       layer: B.Cu
       width: 0.2
-      x1: 13.3146
-      y1: 11.6423
-      x2: 16.2836
-      y2: 11.6423
-    - net: I2C_SCL
+      x1: 18.6307
+      y1: 15.3303
+      x2: 18.6307
+      y2: 21.1363
+    - net: TP_U0TX
       layer: B.Cu
       width: 0.2
-      x1: 16.2836
-      y1: 11.6423
-      x2: 16.9427
-      y2: 12.3014
-    - net: I2C_SCL
-      layer: B.Cu
-      width: 0.2
-      x1: 16.9427
-      y1: 12.3014
-      x2: 16.9427
-      y2: 12.5186
-    - net: I2C_SCL
-      layer: B.Cu
-      width: 0.2
-      x1: 16.9427
-      y1: 12.5186
-      x2: 18.0913
-      y2: 13.6672
-    - net: I2C_SCL
-      layer: B.Cu
-      width: 0.2
-      x1: 17.7747
-      y1: 24.627
-      x2: 17.7747
-      y2: 29.1035
-    - net: I2C_SCL
-      layer: B.Cu
-      width: 0.2
-      x1: 17.7747
-      y1: 29.1035
-      x2: 17.9843
-      y2: 29.3131
-    - net: I2C_SCL
-      layer: B.Cu
-      width: 0.2
-      x1: 18.0913
-      y1: 13.6672
-      x2: 18.0913
-      y2: 24.3104
-    - net: I2C_SCL
-      layer: B.Cu
-      width: 0.2
-      x1: 18.0913
-      y1: 24.3104
-      x2: 17.7747
-      y2: 24.627
-    - net: I2C_SCL
+      x1: 17.2275
+      y1: 13.9271
+      x2: 18.6307
+      y2: 15.3303
+    - net: TP_U0RX
       layer: F.Cu
       width: 0.2
-      x1: 8.35
-      y1: 44.8
-      x2: 9.0017
-      y2: 44.8
-    - net: I2C_SCL
+      x1: 19.2483
+      y1: 11.6336
+      x2: 19.2483
+      y2: 11.45
+    - net: TP_U0RX
       layer: F.Cu
       width: 0.2
-      x1: 9.1633
-      y1: 44.9616
-      x2: 9.0017
-      y2: 44.8
-    - net: I2C_SCL
+      x1: 17.8603
+      y1: 13.0216
+      x2: 19.2483
+      y2: 11.6336
+    - net: TP_U0RX
       layer: F.Cu
       width: 0.2
-      x1: 12.9799
-      y1: 12.9532
-      x2: 12.9799
-      y2: 11.977
-    - net: I2C_SCL
+      x1: 19.9
+      y1: 11.45
+      x2: 19.2483
+      y2: 11.45
+    - net: TP_U0RX
       layer: F.Cu
       width: 0.2
-      x1: 13.0
-      y1: 12.9733
-      x2: 12.9799
-      y2: 12.9532
-    - net: I2C_SCL
-      layer: F.Cu
-      width: 0.2
-      x1: 13.0
-      y1: 13.6
-      x2: 13.0
-      y2: 12.9733
-    - net: I2C_SCL
-      layer: F.Cu
-      width: 0.2
-      x1: 13.6081
-      y1: 44.9616
-      x2: 9.1633
-      y2: 44.9616
-    - net: I2C_SCL
-      layer: F.Cu
-      width: 0.2
-      x1: 14.5214
-      y1: 44.0483
-      x2: 13.6081
-      y2: 44.9616
-    - net: I2C_SCL
-      layer: F.Cu
-      width: 0.2
-      x1: 17.1036
-      y1: 44.0483
-      x2: 14.5214
-      y2: 44.0483
-    - net: I2C_SCL
-      layer: F.Cu
-      width: 0.2
-      x1: 17.5131
-      y1: 29.3131
-      x2: 16.2
-      y2: 28.0
-    - net: I2C_SCL
-      layer: F.Cu
-      width: 0.2
-      x1: 17.9843
-      y1: 29.3131
-      x2: 17.5131
-      y2: 29.3131
-    - net: I2C_SCL
-      layer: F.Cu
-      width: 0.2
-      x1: 17.9843
-      y1: 29.6227
-      x2: 17.9843
-      y2: 29.3131
-    - net: I2C_SCL
-      layer: F.Cu
-      width: 0.2
-      x1: 18.9553
-      y1: 45.9
-      x2: 17.1036
-      y2: 44.0483
-    - net: I2C_SCL
-      layer: F.Cu
-      width: 0.2
-      x1: 20.55
-      y1: 45.9
-      x2: 18.9553
-      y2: 45.9
-    - net: I2C_SCL
-      layer: F.Cu
-      width: 0.2
-      x1: 20.55
-      y1: 45.9
-      x2: 20.55
-      y2: 46.4017
-    - net: I2C_SCL
-      layer: F.Cu
-      width: 0.2
-      x1: 20.55
-      y1: 46.4017
-      x2: 21.1483
-      y2: 47.0
-    - net: I2C_SCL
-      layer: F.Cu
-      width: 0.2
-      x1: 21.1483
-      y1: 47.0
-      x2: 22.092
-      y2: 47.0
-    - net: I2C_SCL
-      layer: F.Cu
-      width: 0.2
-      x1: 22.092
-      y1: 47.0
-      x2: 24.1093
-      y2: 44.9827
-    - net: I2C_SCL
-      layer: F.Cu
-      width: 0.2
-      x1: 24.1093
-      y1: 35.7477
-      x2: 17.9843
-      y2: 29.6227
-    - net: I2C_SCL
-      layer: F.Cu
-      width: 0.2
-      x1: 24.1093
-      y1: 44.9827
-      x2: 24.1093
-      y2: 35.7477
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 9.7547
-      y1: 16.2422
-      x2: 9.7336
-      y2: 16.2633
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 9.7548
-      y1: 15.0898
-      x2: 9.7548
-      y2: 16.2422
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 9.7548
-      y1: 16.2422
-      x2: 9.7547
-      y2: 16.2422
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 10.5577
-      y1: 23.2945
-      x2: 10.5577
-      y2: 29.4099
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 10.5577
-      y1: 29.4099
-      x2: 11.2566
-      y2: 30.1088
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 10.9655
-      y1: 22.8867
-      x2: 10.5577
-      y2: 23.2945
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 11.2566
-      y1: 30.1088
-      x2: 14.8692
-      y2: 30.1088
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 12.0116
-      y1: 21.9654
-      x2: 12.0116
-      y2: 22.8867
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 12.0116
-      y1: 22.8867
-      x2: 10.9655
-      y2: 22.8867
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 12.0116
-      y1: 22.8867
-      x2: 12.0116
-      y2: 23.997
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 12.0116
-      y1: 23.997
-      x2: 13.8189
-      y2: 25.8043
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 12.0626
-      y1: 12.782
-      x2: 9.7548
-      y2: 15.0898
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 14.8692
-      y1: 30.1088
-      x2: 16.81
-      y2: 32.0496
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 16.81
-      y1: 32.0496
-      x2: 16.81
-      y2: 33.1948
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 16.81
-      y1: 33.1948
-      x2: 18.3235
-      y2: 34.7083
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 18.3235
-      y1: 34.7083
-      x2: 22.0248
-      y2: 34.7083
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 22.0248
-      y1: 34.7083
-      x2: 23.9392
-      y2: 36.6227
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 23.3501
-      y1: 37.794
-      x2: 22.5821
-      y2: 37.794
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 23.9392
-      y1: 36.6227
-      x2: 23.9392
-      y2: 37.2049
-    - net: I2C_SDA
-      layer: B.Cu
-      width: 0.2
-      x1: 23.9392
-      y1: 37.2049
-      x2: 23.3501
-      y2: 37.794
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 9.4018
-      y1: 43.85
-      x2: 8.35
-      y2: 43.85
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 9.7336
-      y1: 16.2633
-      x2: 9.7336
-      y2: 19.6874
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 9.7336
-      y1: 19.6874
-      x2: 12.0116
-      y2: 21.9654
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 10.0393
-      y1: 44.4875
-      x2: 9.4018
-      y2: 43.85
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 11.75
-      y1: 12.9733
-      x2: 11.8713
-      y2: 12.9733
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 11.75
-      y1: 13.6
-      x2: 11.75
-      y2: 12.9733
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 11.8713
-      y1: 12.9733
-      x2: 12.0626
-      y2: 12.782
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 13.1955
-      y1: 44.4875
-      x2: 10.0393
-      y2: 44.4875
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 13.8189
-      y1: 25.8043
-      x2: 13.8189
-      y2: 26.8811
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 13.8189
-      y1: 26.8811
-      x2: 12.7
-      y2: 28.0
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 14.0725
-      y1: 43.6105
-      x2: 13.1955
-      y2: 44.4875
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 17.4338
-      y1: 43.6105
-      x2: 14.0725
-      y2: 43.6105
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 18.8233
-      y1: 45.0
-      x2: 17.4338
-      y2: 43.6105
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 20.55
-      y1: 45.0
-      x2: 18.8233
-      y2: 45.0
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 20.55
-      y1: 45.0
-      x2: 21.1517
-      y2: 45.0
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 21.1517
-      y1: 44.4724
-      x2: 21.1517
-      y2: 45.0
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 22.5821
-      y1: 37.794
-      x2: 22.5821
-      y2: 43.042
-    - net: I2C_SDA
-      layer: F.Cu
-      width: 0.2
-      x1: 22.5821
-      y1: 43.042
-      x2: 21.1517
-      y2: 44.4724
-    - net: LED_A
-      layer: F.Cu
-      width: 0.2
-      x1: 5.8
-      y1: 15.0
-      x2: 8.2
-      y2: 17.4
-    - net: LED_A
-      layer: F.Cu
-      width: 0.2
-      x1: 8.2
-      y1: 17.4
-      x2: 8.2
-      y2: 23.0
-    - net: LED_K
-      layer: B.Cu
-      width: 0.2
-      x1: 5.6163
-      y1: 14.5092
-      x2: 3.985
-      y2: 16.1405
-    - net: LED_K
-      layer: B.Cu
-      width: 0.2
-      x1: 8.6016
-      y1: 14.5092
-      x2: 5.6163
-      y2: 14.5092
-    - net: LED_K
-      layer: B.Cu
-      width: 0.2
-      x1: 10.4332
-      y1: 12.6776
-      x2: 8.6016
-      y2: 14.5092
-    - net: LED_K
-      layer: F.Cu
-      width: 0.2
-      x1: 3.985
-      y1: 16.1405
-      x2: 4.2
-      y2: 15.9255
-    - net: LED_K
-      layer: F.Cu
-      width: 0.2
-      x1: 4.2
-      y1: 15.9255
-      x2: 4.2
-      y2: 15.0
-    - net: LED_K
-      layer: F.Cu
-      width: 0.2
-      x1: 10.4332
-      y1: 12.9065
-      x2: 10.4332
-      y2: 12.6776
-    - net: LED_K
-      layer: F.Cu
-      width: 0.2
-      x1: 10.5
-      y1: 12.9733
-      x2: 10.4332
-      y2: 12.9065
-    - net: LED_K
-      layer: F.Cu
-      width: 0.2
-      x1: 10.5
-      y1: 13.6
+      x1: 12.3204
+      y1: 27.3796
       x2: 10.5
-      y2: 12.9733
-    - net: RADAR_OUT
+      y2: 29.2
+    - net: TP_U0RX
+      layer: F.Cu
+      width: 0.2
+      x1: 12.3204
+      y1: 24.5
+      x2: 12.3204
+      y2: 27.3796
+    - net: TP_U0RX
       layer: B.Cu
       width: 0.2
-      x1: 8.7074
-      y1: 22.149
-      x2: 8.7074
-      y2: 29.63
-    - net: RADAR_OUT
+      x1: 17.3459
+      y1: 13.0216
+      x2: 17.8603
+      y2: 13.0216
+    - net: TP_U0RX
       layer: B.Cu
       width: 0.2
-      x1: 8.7074
-      y1: 29.63
-      x2: 9.588
-      y2: 30.5106
-    - net: RADAR_OUT
+      x1: 12.3682
+      y1: 17.9993
+      x2: 17.3459
+      y2: 13.0216
+    - net: TP_U0RX
       layer: B.Cu
       width: 0.2
-      x1: 8.8626
-      y1: 21.9938
-      x2: 8.7074
-      y2: 22.149
-    - net: RADAR_OUT
+      x1: 12.3682
+      y1: 24.4522
+      x2: 12.3682
+      y2: 17.9993
+    - net: TP_U0RX
       layer: B.Cu
       width: 0.2
-      x1: 9.588
-      y1: 30.5106
-      x2: 10.1274
-      y2: 30.5106
-    - net: RADAR_OUT
-      layer: B.Cu
+      x1: 12.3204
+      y1: 24.5
+      x2: 12.3682
+      y2: 24.4522
+    - net: LED_A
+      layer: F.Cu
       width: 0.2
-      x1: 10.1274
-      y1: 30.5106
-      x2: 11.8483
-      y2: 32.2315
-    - net: RADAR_OUT
-      layer: B.Cu
+      x1: 5.1875
+      y1: 12.6375
+      x2: 5.1875
+      y2: 15.2
+    - net: LED_A
+      layer: F.Cu
       width: 0.2
-      x1: 11.8483
-      y1: 32.2315
-      x2: 11.8483
-      y2: 32.5
+      x1: 5.225
+      y1: 12.6
+      x2: 5.1875
+      y2: 12.6375
+    - net: LED_K
+      layer: F.Cu
+      width: 0.2
+      x1: 4.725
+      y1: 11.45
+      x2: 3.575
+      y2: 12.6
+    - net: LED_K
+      layer: F.Cu
+      width: 0.2
+      x1: 8.1
+      y1: 11.45
+      x2: 4.725
+      y2: 11.45
     - net: RADAR_OUT
-      layer: B.Cu
+      layer: F.Cu
+      width: 0.2
+      x1: 12.4
+      y1: 16.35
+      x2: 12.4
+      y2: 17.0017
+    - net: RADAR_OUT
+      layer: F.Cu
       width: 0.2
       x1: 13.0
       y1: 32.5
-      x2: 11.8483
-      y2: 32.5
-    - net: RADAR_OUT
-      layer: F.Cu
-      width: 0.2
-      x1: 8.8626
-      y1: 16.2835
-      x2: 8.8626
-      y2: 21.9938
-    - net: RADAR_OUT
-      layer: F.Cu
-      width: 0.2
-      x1: 9.5194
-      y1: 15.6267
-      x2: 8.8626
-      y2: 16.2835
-    - net: RADAR_OUT
-      layer: F.Cu
-      width: 0.2
-      x1: 9.875
-      y1: 15.0
-      x2: 9.875
-      y2: 15.6267
-    - net: RADAR_OUT
-      layer: F.Cu
-      width: 0.2
-      x1: 9.875
-      y1: 15.6267
-      x2: 9.5194
-      y2: 15.6267
-    - net: TP_U0RX
-      layer: B.Cu
-      width: 0.2
-      x1: 12.59
-      y1: 18.4639
-      x2: 13.0685
-      y2: 18.9424
-    - net: TP_U0RX
-      layer: B.Cu
-      width: 0.2
-      x1: 13.0685
-      y1: 18.9424
-      x2: 13.0685
-      y2: 23.8488
-    - net: TP_U0RX
-      layer: F.Cu
-      width: 0.2
-      x1: 9.272
-      y1: 29.4654
-      x2: 9.272
-      y2: 34.272
-    - net: TP_U0RX
-      layer: F.Cu
-      width: 0.2
-      x1: 9.272
-      y1: 34.272
-      x2: 10.0
-      y2: 35.0
-    - net: TP_U0RX
-      layer: F.Cu
-      width: 0.2
-      x1: 9.9647
-      y1: 27.538
-      x2: 9.9647
-      y2: 28.7727
-    - net: TP_U0RX
-      layer: F.Cu
-      width: 0.2
-      x1: 9.9647
-      y1: 28.7727
-      x2: 9.272
-      y2: 29.4654
-    - net: TP_U0RX
-      layer: F.Cu
-      width: 0.2
-      x1: 10.6557
-      y1: 26.847
-      x2: 9.9647
-      y2: 27.538
-    - net: TP_U0RX
-      layer: F.Cu
-      width: 0.2
-      x1: 11.1852
-      y1: 26.847
-      x2: 10.6557
-      y2: 26.847
-    - net: TP_U0RX
-      layer: F.Cu
-      width: 0.2
-      x1: 13.0685
-      y1: 23.8488
-      x2: 13.0685
-      y2: 24.9637
-    - net: TP_U0RX
-      layer: F.Cu
-      width: 0.2
-      x1: 13.0685
-      y1: 24.9637
-      x2: 11.1852
-      y2: 26.847
-    - net: TP_U0RX
-      layer: F.Cu
-      width: 0.2
-      x1: 13.625
-      y1: 15.0
-      x2: 13.625
-      y2: 17.4289
-    - net: TP_U0RX
-      layer: F.Cu
-      width: 0.2
-      x1: 13.625
-      y1: 17.4289
-      x2: 12.59
-      y2: 18.4639
-    - net: TP_U0TX
-      layer: B.Cu
-      width: 0.2
-      x1: 11.343
-      y1: 27.5596
-      x2: 11.343
-      y2: 29.3058
-    - net: TP_U0TX
-      layer: B.Cu
-      width: 0.2
-      x1: 12.1094
-      y1: 26.7932
-      x2: 11.343
-      y2: 27.5596
-    - net: TP_U0TX
-      layer: B.Cu
-      width: 0.2
-      x1: 14.4428
-      y1: 19.1982
-      x2: 14.4428
-      y2: 23.0
-    - net: TP_U0TX
-      layer: B.Cu
-      width: 0.2
-      x1: 15.2935
-      y1: 18.3475
-      x2: 14.4428
-      y2: 19.1982
-    - net: TP_U0TX
-      layer: F.Cu
-      width: 0.2
-      x1: 11.343
-      y1: 29.3058
-      x2: 11.73
-      y2: 29.6928
-    - net: TP_U0TX
-      layer: F.Cu
-      width: 0.2
-      x1: 11.73
-      y1: 29.6928
-      x2: 11.73
-      y2: 33.73
-    - net: TP_U0TX
-      layer: F.Cu
-      width: 0.2
-      x1: 11.73
-      y1: 33.73
       x2: 13.0
-      y2: 35.0
-    - net: TP_U0TX
+      y2: 31.3983
+    - net: RADAR_OUT
       layer: F.Cu
       width: 0.2
-      x1: 12.1094
-      y1: 26.663
-      x2: 12.1094
-      y2: 26.7932
-    - net: TP_U0TX
+      x1: 12.9046
+      y1: 31.3029
+      x2: 13.0
+      y2: 31.3983
+    - net: RADAR_OUT
       layer: F.Cu
       width: 0.2
-      x1: 14.4428
-      y1: 23.0
-      x2: 14.4428
-      y2: 24.3296
-    - net: TP_U0TX
+      x1: 12.9046
+      y1: 23.9437
+      x2: 12.9046
+      y2: 31.3029
+    - net: RADAR_OUT
       layer: F.Cu
       width: 0.2
-      x1: 14.4428
-      y1: 24.3296
-      x2: 12.1094
-      y2: 26.663
-    - net: TP_U0TX
+      x1: 11.7068
+      y1: 22.7459
+      x2: 12.9046
+      y2: 23.9437
+    - net: RADAR_OUT
       layer: F.Cu
       width: 0.2
-      x1: 14.875
-      y1: 15.0
-      x2: 14.875
-      y2: 17.929
-    - net: TP_U0TX
+      x1: 11.7068
+      y1: 21.1328
+      x2: 11.7068
+      y2: 22.7459
+    - net: RADAR_OUT
       layer: F.Cu
       width: 0.2
-      x1: 14.875
-      y1: 17.929
-      x2: 15.2935
-      y2: 18.3475
-    - net: UART_RX
-      layer: B.Cu
+      x1: 11.2648
+      y1: 20.6908
+      x2: 11.7068
+      y2: 21.1328
+    - net: RADAR_OUT
+      layer: F.Cu
       width: 0.2
-      x1: 8.2588
-      y1: 21.6844
-      x2: 8.2588
-      y2: 30.2988
-    - net: UART_RX
-      layer: B.Cu
+      x1: 11.2648
+      y1: 18.0147
+      x2: 11.2648
+      y2: 20.6908
+    - net: RADAR_OUT
+      layer: F.Cu
       width: 0.2
-      x1: 8.2588
-      y1: 30.2988
-      x2: 10.46
-      y2: 32.5
-    - net: UART_RX
-      layer: B.Cu
+      x1: 12.2778
+      y1: 17.0017
+      x2: 11.2648
+      y2: 18.0147
+    - net: RADAR_OUT
+      layer: F.Cu
       width: 0.2
-      x1: 15.909
-      y1: 12.6868
-      x2: 15.909
-      y2: 14.0342
-    - net: UART_RX
-      layer: B.Cu
-      width: 0.2
-      x1: 15.909
-      y1: 14.0342
-      x2: 8.2588
-      y2: 21.6844
+      x1: 12.4
+      y1: 17.0017
+      x2: 12.2778
+      y2: 17.0017
     - net: UART_RX
       layer: F.Cu
       width: 0.2
-      x1: 15.5
-      y1: 12.9733
-      x2: 15.7865
-      y2: 12.6868
+      x1: 16.4
+      y1: 17.1546
+      x2: 16.4
+      y2: 16.35
     - net: UART_RX
       layer: F.Cu
       width: 0.2
-      x1: 15.5
-      y1: 13.6
-      x2: 15.5
-      y2: 12.9733
+      x1: 14.485
+      y1: 19.0696
+      x2: 16.4
+      y2: 17.1546
     - net: UART_RX
-      layer: F.Cu
-      width: 0.2
-      x1: 15.7865
-      y1: 12.6868
-      x2: 15.909
-      y2: 12.6868
-    - net: UART_TX
       layer: B.Cu
       width: 0.2
-      x1: 4.4425
-      y1: 19.4784
-      x2: 10.6416
-      y2: 13.2793
-    - net: UART_TX
+      x1: 12.8883
+      y1: 26.43
+      x2: 7.92
+      y2: 31.3983
+    - net: UART_RX
       layer: B.Cu
       width: 0.2
-      x1: 4.4425
-      y1: 25.95
-      x2: 4.4425
-      y2: 19.4784
-    - net: UART_TX
+      x1: 12.8883
+      y1: 20.6663
+      x2: 12.8883
+      y2: 26.43
+    - net: UART_RX
       layer: B.Cu
       width: 0.2
-      x1: 6.7683
-      y1: 28.2758
-      x2: 4.4425
-      y2: 25.95
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 6.7683
-      y1: 30.1966
-      x2: 6.7683
-      y2: 28.2758
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 7.92
-      y1: 31.3483
-      x2: 6.7683
-      y2: 30.1966
-    - net: UART_TX
+      x1: 14.485
+      y1: 19.0696
+      x2: 12.8883
+      y2: 20.6663
+    - net: UART_RX
       layer: B.Cu
       width: 0.2
       x1: 7.92
       y1: 32.5
       x2: 7.92
-      y2: 31.3483
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 10.6416
-      y1: 13.2793
-      x2: 10.6823
-      y2: 13.2793
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 10.6823
-      y1: 13.2793
-      x2: 12.7261
-      y2: 11.2355
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 12.7261
-      y1: 11.2355
-      x2: 16.4448
-      y2: 11.2355
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 15.049
-      y1: 12.044
-      x2: 14.65
-      y2: 12.443
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 16.1173
-      y1: 12.044
-      x2: 15.049
-      y2: 12.044
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 16.4448
-      y1: 11.2355
-      x2: 18.5631
-      y2: 13.3538
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 16.541
-      y1: 12.4677
-      x2: 16.1173
-      y2: 12.044
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 16.541
-      y1: 20.0587
-      x2: 16.541
-      y2: 12.4677
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 17.373
-      y1: 23.3663
-      x2: 17.6896
-      y2: 23.0497
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 17.373
-      y1: 29.5526
-      x2: 17.373
-      y2: 23.3663
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 17.6896
-      y1: 21.2073
-      x2: 16.541
-      y2: 20.0587
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 17.6896
-      y1: 23.0497
-      x2: 17.6896
-      y2: 21.2073
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 17.7352
-      y1: 29.9148
-      x2: 17.373
-      y2: 29.5526
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 18.1764
-      y1: 24.7933
-      x2: 18.1764
-      y2: 26.4495
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 18.1764
-      y1: 26.4495
-      x2: 18.5861
-      y2: 26.8592
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 18.2444
-      y1: 29.9148
-      x2: 17.7352
-      y2: 29.9148
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 18.5631
-      y1: 13.3538
-      x2: 18.5631
-      y2: 24.4066
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 18.5631
-      y1: 24.4066
-      x2: 18.1764
-      y2: 24.7933
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 18.5861
-      y1: 26.8592
-      x2: 18.5861
-      y2: 29.5731
-    - net: UART_TX
-      layer: B.Cu
-      width: 0.2
-      x1: 18.5861
-      y1: 29.5731
-      x2: 18.2444
-      y2: 29.9148
+      y2: 31.3983
     - net: UART_TX
       layer: F.Cu
       width: 0.2
-      x1: 14.25
-      y1: 12.9733
-      x2: 14.65
-      y2: 12.5733
+      x1: 15.6
+      y1: 17.0853
+      x2: 15.6
+      y2: 16.35
     - net: UART_TX
       layer: F.Cu
       width: 0.2
-      x1: 14.25
-      y1: 13.6
-      x2: 14.25
-      y2: 12.9733
+      x1: 13.8769
+      y1: 18.8084
+      x2: 15.6
+      y2: 17.0853
     - net: UART_TX
       layer: F.Cu
       width: 0.2
-      x1: 14.65
-      y1: 12.5733
-      x2: 14.65
-      y2: 12.443
+      x1: 13.8769
+      y1: 21.0519
+      x2: 13.8769
+      y2: 18.8084
+    - net: UART_TX
+      layer: F.Cu
+      width: 0.2
+      x1: 14.8125
+      y1: 21.9875
+      x2: 13.8769
+      y2: 21.0519
+    - net: UART_TX
+      layer: B.Cu
+      width: 0.2
+      x1: 13.7522
+      y1: 28.1061
+      x2: 10.46
+      y2: 31.3983
+    - net: UART_TX
+      layer: B.Cu
+      width: 0.2
+      x1: 13.7522
+      y1: 23.0478
+      x2: 13.7522
+      y2: 28.1061
+    - net: UART_TX
+      layer: B.Cu
+      width: 0.2
+      x1: 14.8125
+      y1: 21.9875
+      x2: 13.7522
+      y2: 23.0478
+    - net: UART_TX
+      layer: B.Cu
+      width: 0.2
+      x1: 10.46
+      y1: 32.5
+      x2: 10.46
+      y2: 31.3983
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 14.8
+      y1: 16.35
+      x2: 14.8
+      y2: 17.0017
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 16.9058
+      y1: 26.2
+      x2: 18.175
+      y2: 26.2
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 15.0626
+      y1: 24.3568
+      x2: 16.9058
+      y2: 26.2
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 14.8534
+      y1: 24.3568
+      x2: 15.0626
+      y2: 24.3568
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 14.3268
+      y1: 23.8302
+      x2: 14.8534
+      y2: 24.3568
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 14.3268
+      y1: 22.5393
+      x2: 14.3268
+      y2: 23.8302
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 13.5135
+      y1: 21.726
+      x2: 14.3268
+      y2: 22.5393
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 13.5135
+      y1: 18.2882
+      x2: 13.5135
+      y2: 21.726
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 14.8
+      y1: 17.0017
+      x2: 13.5135
+      y2: 18.2882
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 8.25
+      y1: 45.5
+      x2: 8.25
+      y2: 46.0017
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 11.3552
+      y1: 49.1069
+      x2: 8.25
+      y2: 46.0017
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 23.2712
+      y1: 49.1069
+      x2: 11.3552
+      y2: 49.1069
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 26.4645
+      y1: 45.9136
+      x2: 23.2712
+      y2: 49.1069
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 26.4645
+      y1: 36.7796
+      x2: 26.4645
+      y2: 45.9136
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 24.4641
+      y1: 34.7792
+      x2: 26.4645
+      y2: 36.7796
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 22.7148
+      y1: 34.7792
+      x2: 24.4641
+      y2: 34.7792
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 18.175
+      y1: 30.2394
+      x2: 22.7148
+      y2: 34.7792
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 18.175
+      y1: 26.2
+      x2: 18.175
+      y2: 30.2394
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 22.775
+      y1: 35.6658
+      x2: 22.775
+      y2: 43.7
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 22.7148
+      y1: 35.6056
+      x2: 22.775
+      y2: 35.6658
+    - net: I2C_SCL
+      layer: F.Cu
+      width: 0.2
+      x1: 22.7148
+      y1: 34.7792
+      x2: 22.7148
+      y2: 35.6056
+    - net: I2C_SDA
+      layer: F.Cu
+      width: 0.2
+      x1: 14.4496
+      y1: 15.2487
+      x2: 14.0
+      y2: 15.6983
+    - net: I2C_SDA
+      layer: F.Cu
+      width: 0.2
+      x1: 16.3863
+      y1: 15.2487
+      x2: 14.4496
+      y2: 15.2487
+    - net: I2C_SDA
+      layer: F.Cu
+      width: 0.2
+      x1: 14.0
+      y1: 16.35
+      x2: 14.0
+      y2: 15.6983
+    - net: I2C_SDA
+      layer: F.Cu
+      width: 0.2
+      x1: 18.015
+      y1: 23.44
+      x2: 18.175
+      y2: 23.6
+    - net: I2C_SDA
+      layer: F.Cu
+      width: 0.2
+      x1: 18.015
+      y1: 20.7535
+      x2: 18.015
+      y2: 23.44
+    - net: I2C_SDA
+      layer: B.Cu
+      width: 0.2
+      x1: 16.3863
+      y1: 19.1248
+      x2: 18.015
+      y2: 20.7535
+    - net: I2C_SDA
+      layer: B.Cu
+      width: 0.2
+      x1: 16.3863
+      y1: 15.2487
+      x2: 16.3863
+      y2: 19.1248
+    - net: I2C_SDA
+      layer: B.Cu
+      width: 0.2
+      x1: 14.2551
+      y1: 27.4566
+      x2: 17.0905
+      y2: 30.292
+    - net: I2C_SDA
+      layer: B.Cu
+      width: 0.2
+      x1: 14.2551
+      y1: 24.5134
+      x2: 14.2551
+      y2: 27.4566
+    - net: I2C_SDA
+      layer: B.Cu
+      width: 0.2
+      x1: 18.015
+      y1: 20.7535
+      x2: 14.2551
+      y2: 24.5134
+    - net: I2C_SDA
+      layer: F.Cu
+      width: 0.2
+      x1: 10.1123
+      y1: 44.8623
+      x2: 10.75
+      y2: 45.5
+    - net: I2C_SDA
+      layer: F.Cu
+      width: 0.2
+      x1: 10.1123
+      y1: 43.177
+      x2: 10.1123
+      y2: 44.8623
+    - net: I2C_SDA
+      layer: F.Cu
+      width: 0.2
+      x1: 10.3318
+      y1: 42.9575
+      x2: 10.1123
+      y2: 43.177
+    - net: I2C_SDA
+      layer: F.Cu
+      width: 0.2
+      x1: 22.125
+      y1: 42.9575
+      x2: 10.3318
+      y2: 42.9575
+    - net: I2C_SDA
+      layer: F.Cu
+      width: 0.2
+      x1: 22.4232
+      y1: 42.6593
+      x2: 22.125
+      y2: 42.9575
+    - net: I2C_SDA
+      layer: F.Cu
+      width: 0.2
+      x1: 22.4232
+      y1: 35.8115
+      x2: 22.4232
+      y2: 42.6593
+    - net: I2C_SDA
+      layer: F.Cu
+      width: 0.2
+      x1: 19.2118
+      y1: 32.6001
+      x2: 22.4232
+      y2: 35.8115
+    - net: I2C_SDA
+      layer: F.Cu
+      width: 0.2
+      x1: 19.2118
+      y1: 32.0264
+      x2: 19.2118
+      y2: 32.6001
+    - net: I2C_SDA
+      layer: F.Cu
+      width: 0.2
+      x1: 17.4774
+      y1: 30.292
+      x2: 19.2118
+      y2: 32.0264
+    - net: I2C_SDA
+      layer: F.Cu
+      width: 0.2
+      x1: 17.0905
+      y1: 30.292
+      x2: 17.4774
+      y2: 30.292
+    - net: I2C_SDA
+      layer: F.Cu
+      width: 0.2
+      x1: 22.125
+      y1: 42.9575
+      x2: 22.125
+      y2: 43.7
+    - net: BOOT
+      layer: F.Cu
+      width: 0.2
+      x1: 20.8
+      y1: 20.0
+      x2: 20.0983
+      y2: 20.0
+    - net: BOOT
+      layer: F.Cu
+      width: 0.2
+      x1: 20.0192
+      y1: 20.0
+      x2: 20.0983
+      y2: 20.0
+    - net: BOOT
+      layer: F.Cu
+      width: 0.2
+      x1: 18.0
+      y1: 17.9808
+      x2: 20.0192
+      y2: 20.0
+    - net: BOOT
+      layer: F.Cu
+      width: 0.2
+      x1: 18.0
+      y1: 16.35
+      x2: 18.0
+      y2: 17.9808
+    - net: EN
+      layer: F.Cu
+      width: 0.2
+      x1: 8.1
+      y1: 13.05
+      x2: 8.7517
+      y2: 13.05
+    - net: EN
+      layer: F.Cu
+      width: 0.2
+      x1: 13.675
+      y1: 23.6
+      x2: 13.675
+      y2: 26.2
+    - net: EN
+      layer: F.Cu
+      width: 0.2
+      x1: 12.8
+      y1: 22.725
+      x2: 13.675
+      y2: 23.6
+    - net: EN
+      layer: F.Cu
+      width: 0.2
+      x1: 12.8
+      y1: 20.0
+      x2: 12.8
+      y2: 22.725
+    - net: EN
+      layer: B.Cu
+      width: 0.2
+      x1: 11.8165
+      y1: 17.5877
+      x2: 11.8165
+      y2: 18.2431
+    - net: EN
+      layer: B.Cu
+      width: 0.2
+      x1: 9.4775
+      y1: 15.2487
+      x2: 11.8165
+      y2: 17.5877
+    - net: EN
+      layer: F.Cu
+      width: 0.2
+      x1: 12.4717
+      y1: 18.8983
+      x2: 12.8
+      y2: 18.8983
+    - net: EN
+      layer: F.Cu
+      width: 0.2
+      x1: 11.8165
+      y1: 18.2431
+      x2: 12.4717
+      y2: 18.8983
+    - net: EN
+      layer: F.Cu
+      width: 0.2
+      x1: 12.8
+      y1: 20.0
+      x2: 12.8
+      y2: 18.8983
+    - net: EN
+      layer: F.Cu
+      width: 0.2
+      x1: 9.4775
+      y1: 14.3784
+      x2: 9.4775
+      y2: 15.2487
+    - net: EN
+      layer: F.Cu
+      width: 0.2
+      x1: 9.4496
+      y1: 14.3505
+      x2: 9.4775
+      y2: 14.3784
+    - net: EN
+      layer: F.Cu
+      width: 0.2
+      x1: 9.4496
+      y1: 13.8937
+      x2: 9.4496
+      y2: 14.3505
+    - net: EN
+      layer: F.Cu
+      width: 0.2
+      x1: 9.4775
+      y1: 13.8658
+      x2: 9.4496
+      y2: 13.8937
+    - net: EN
+      layer: F.Cu
+      width: 0.2
+      x1: 9.4775
+      y1: 13.7758
+      x2: 9.4775
+      y2: 13.8658
+    - net: EN
+      layer: F.Cu
+      width: 0.2
+      x1: 8.7517
+      y1: 13.05
+      x2: 9.4775
+      y2: 13.7758
+    - net: CC2
+      layer: F.Cu
+      width: 0.2
+      x1: 8.825
+      y1: 25.25
+      x2: 6.58
+      y2: 25.25
+    - net: CC2
+      layer: F.Cu
+      width: 0.2
+      x1: 9.375
+      y1: 25.8
+      x2: 8.825
+      y2: 25.25
+    - net: CC1
+      layer: F.Cu
+      width: 0.2
+      x1: 8.425
+      y1: 22.25
+      x2: 6.58
+      y2: 22.25
+    - net: CC1
+      layer: F.Cu
+      width: 0.2
+      x1: 9.375
+      y1: 23.2
+      x2: 8.425
+      y2: 22.25
+    - net: USB_DP
+      layer: B.Cu
+      width: 0.2
+      x1: 7.861
+      y1: 16.0792
+      x2: 7.861
+      y2: 22.9709
+    - net: USB_DP
+      layer: B.Cu
+      width: 0.2
+      x1: 9.8181
+      y1: 14.1221
+      x2: 7.861
+      y2: 16.0792
+    - net: USB_DP
+      layer: B.Cu
+      width: 0.2
+      x1: 10.0013
+      y1: 14.1221
+      x2: 9.8181
+      y2: 14.1221
+    - net: USB_DP
+      layer: F.Cu
+      width: 0.2
+      x1: 7.1418
+      y1: 24.25
+      x2: 6.58
+      y2: 24.25
+    - net: USB_DP
+      layer: F.Cu
+      width: 0.2
+      x1: 7.4361
+      y1: 23.9557
+      x2: 7.1418
+      y2: 24.25
+    - net: USB_DP
+      layer: F.Cu
+      width: 0.2
+      x1: 7.4361
+      y1: 23.3482
+      x2: 7.4361
+      y2: 23.9557
+    - net: USB_DP
+      layer: F.Cu
+      width: 0.2
+      x1: 7.4837
+      y1: 23.3482
+      x2: 7.4361
+      y2: 23.3482
+    - net: USB_DP
+      layer: F.Cu
+      width: 0.2
+      x1: 7.861
+      y1: 22.9709
+      x2: 7.4837
+      y2: 23.3482
+    - net: USB_DP
+      layer: F.Cu
+      width: 0.2
+      x1: 6.6782
+      y1: 23.3482
+      x2: 6.58
+      y2: 23.25
+    - net: USB_DP
+      layer: F.Cu
+      width: 0.2
+      x1: 7.4361
+      y1: 23.3482
+      x2: 6.6782
+      y2: 23.3482
+    - net: USB_DP
+      layer: F.Cu
+      width: 0.2
+      x1: 10.3893
+      y1: 14.5101
+      x2: 10.0013
+      y2: 14.1221
+    - net: USB_DP
+      layer: F.Cu
+      width: 0.2
+      x1: 17.5096
+      y1: 14.5101
+      x2: 10.3893
+      y2: 14.5101
+    - net: USB_DP
+      layer: F.Cu
+      width: 0.2
+      x1: 18.2477
+      y1: 13.772
+      x2: 17.5096
+      y2: 14.5101
+    - net: USB_DP
+      layer: F.Cu
+      width: 0.2
+      x1: 19.1703
+      y1: 13.772
+      x2: 18.2477
+      y2: 13.772
+    - net: USB_DP
+      layer: F.Cu
+      width: 0.2
+      x1: 19.2483
+      y1: 13.85
+      x2: 19.1703
+      y2: 13.772
+    - net: USB_DP
+      layer: F.Cu
+      width: 0.2
+      x1: 19.9
+      y1: 13.85
+      x2: 19.2483
+      y2: 13.85
+    - net: USB_DM
+      layer: F.Cu
+      width: 0.2
+      x1: 18.922
+      y1: 14.3237
+      x2: 18.7586
+      y2: 14.3237
+    - net: USB_DM
+      layer: F.Cu
+      width: 0.2
+      x1: 19.2483
+      y1: 14.65
+      x2: 18.922
+      y2: 14.3237
     - net: USB_DM
       layer: B.Cu
-      width: 0.25
-      x1: 8.4813
-      y1: 20.4634
-      x2: 5.0507
-      y2: 20.4634
+      width: 0.2
+      x1: 7.0551
+      y1: 20.3253
+      x2: 5.1613
+      y2: 22.2191
     - net: USB_DM
       layer: B.Cu
-      width: 0.25
-      x1: 12.3025
-      y1: 16.6422
-      x2: 8.4813
-      y2: 20.4634
+      width: 0.2
+      x1: 7.0551
+      y1: 16.2137
+      x2: 7.0551
+      y2: 20.3253
     - net: USB_DM
-      layer: F.Cu
-      width: 0.25
-      x1: 5.0
-      y1: 22.0
-      x2: 5.0
-      y2: 21.2733
-    - net: USB_DM
-      layer: F.Cu
-      width: 0.25
-      x1: 5.0507
-      y1: 20.4634
-      x2: 5.0507
-      y2: 21.2226
-    - net: USB_DM
-      layer: F.Cu
-      width: 0.25
-      x1: 5.0507
-      y1: 21.2226
-      x2: 5.0
-      y2: 21.2733
-    - net: USB_DM
-      layer: F.Cu
-      width: 0.25
-      x1: 11.125
-      y1: 15.0
-      x2: 11.125
-      y2: 15.6517
-    - net: USB_DM
-      layer: F.Cu
-      width: 0.25
-      x1: 11.125
-      y1: 15.6517
-      x2: 11.312
-      y2: 15.6517
-    - net: USB_DM
-      layer: F.Cu
-      width: 0.25
-      x1: 11.312
-      y1: 15.6517
-      x2: 12.3025
-      y2: 16.6422
-    - net: USB_DP
       layer: B.Cu
-      width: 0.25
-      x1: 5.2034
-      y1: 19.5683
-      x2: 8.3389
-      y2: 19.5683
-    - net: USB_DP
+      width: 0.2
+      x1: 10.8298
+      y1: 12.439
+      x2: 7.0551
+      y2: 16.2137
+    - net: USB_DM
       layer: B.Cu
-      width: 0.25
-      x1: 8.3389
-      y1: 19.5683
-      x2: 11.265
-      y2: 16.6422
-    - net: USB_DP
+      width: 0.2
+      x1: 18.0895
+      y1: 12.439
+      x2: 10.8298
+      y2: 12.439
+    - net: USB_DM
+      layer: B.Cu
+      width: 0.2
+      x1: 18.7586
+      y1: 13.1081
+      x2: 18.0895
+      y2: 12.439
+    - net: USB_DM
+      layer: B.Cu
+      width: 0.2
+      x1: 18.7586
+      y1: 14.3237
+      x2: 18.7586
+      y2: 13.1081
+    - net: USB_DM
       layer: F.Cu
-      width: 0.25
-      x1: 4.15
-      y1: 20.45
-      x2: 4.15
-      y2: 22.0
-    - net: USB_DP
+      width: 0.2
+      x1: 19.9
+      y1: 14.65
+      x2: 19.2483
+      y2: 14.65
+    - net: USB_DM
       layer: F.Cu
-      width: 0.25
-      x1: 5.0317
-      y1: 19.5683
-      x2: 4.15
-      y2: 20.45
-    - net: USB_DP
+      width: 0.2
+      x1: 5.9837
+      y1: 23.75
+      x2: 6.58
+      y2: 23.75
+    - net: USB_DM
       layer: F.Cu
-      width: 0.25
-      x1: 5.2034
-      y1: 19.5683
-      x2: 5.0317
-      y2: 19.5683
-    - net: USB_DP
+      width: 0.2
+      x1: 5.6922
+      y1: 23.4585
+      x2: 5.9837
+      y2: 23.75
+    - net: USB_DM
       layer: F.Cu
-      width: 0.25
-      x1: 11.9116
-      y1: 17.2888
-      x2: 11.265
-      y2: 16.6422
-    - net: USB_DP
+      width: 0.2
+      x1: 5.6922
+      y1: 22.75
+      x2: 5.6922
+      y2: 23.4585
+    - net: USB_DM
       layer: F.Cu
-      width: 0.25
-      x1: 12.375
-      y1: 15.0
-      x2: 12.375
-      y2: 15.6517
-    - net: USB_DP
+      width: 0.2
+      x1: 5.1613
+      y1: 22.2191
+      x2: 5.6922
+      y2: 22.75
+    - net: USB_DM
       layer: F.Cu
-      width: 0.25
-      x1: 12.375
-      y1: 15.6517
-      x2: 12.9466
-      y2: 16.2233
-    - net: USB_DP
+      width: 0.2
+      x1: 5.6922
+      y1: 22.75
+      x2: 6.58
+      y2: 22.75
+    - net: 3V3
       layer: F.Cu
-      width: 0.25
-      x1: 12.5479
-      y1: 17.2888
-      x2: 11.9116
-      y2: 17.2888
-    - net: USB_DP
+      width: 0.5
+      x1: 8.25
+      y1: 44.5
+      x2: 9.0317
+      y2: 44.5
+    - net: 3V3
       layer: F.Cu
-      width: 0.25
-      x1: 12.9466
-      y1: 16.2233
-      x2: 12.9466
-      y2: 16.8901
-    - net: USB_DP
+      width: 0.5
+      x1: 9.0317
+      y1: 45.0557
+      x2: 9.0317
+      y2: 44.5
+    - net: 3V3
       layer: F.Cu
-      width: 0.25
-      x1: 12.9466
-      y1: 16.8901
-      x2: 12.5479
-      y2: 17.2888
+      width: 0.5
+      x1: 10.1846
+      y1: 46.2086
+      x2: 9.0317
+      y2: 45.0557
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 14.375
+      y1: 46.2086
+      x2: 10.1846
+      y2: 46.2086
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 14.375
+      y1: 46.2086
+      x2: 14.375
+      y2: 44.5
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 16.2391
+      y1: 24.5141
+      x2: 15.325
+      y2: 23.6
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 18.9109
+      y1: 24.5141
+      x2: 16.2391
+      y2: 24.5141
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 19.825
+      y1: 23.6
+      x2: 18.9109
+      y2: 24.5141
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 19.825
+      y1: 23.6
+      x2: 19.825
+      y2: 26.2
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 23.4498
+      y1: 29.6002
+      x2: 23.4498
+      y2: 32.2207
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 23.45
+      y1: 29.6
+      x2: 23.4498
+      y2: 29.6002
+    - net: 3V3
+      layer: F.Cu
+      width: 0.35
+      x1: 22.125
+      y1: 45.3
+      x2: 22.775
+      y2: 45.3
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 19.5836
+      y1: 46.2086
+      x2: 20.975
+      y2: 47.6
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 14.375
+      y1: 46.2086
+      x2: 19.5836
+      y2: 46.2086
+    - net: 3V3
+      layer: F.Cu
+      width: 0.35
+      x1: 21.475
+      y1: 44.0952
+      x2: 21.475
+      y2: 43.7
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 20.8182
+      y1: 44.752
+      x2: 20.8182
+      y2: 45.2932
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 21.475
+      y1: 44.0952
+      x2: 20.8182
+      y2: 44.752
+    - net: 3V3
+      layer: F.Cu
+      width: 0.35
+      x1: 20.8182
+      y1: 45.2932
+      x2: 20.825
+      y2: 45.3
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 23.3622
+      y1: 23.6
+      x2: 23.575
+      y2: 23.6
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 21.0363
+      y1: 27.1863
+      x2: 21.0363
+      y2: 26.2
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 23.45
+      y1: 29.6
+      x2: 21.0363
+      y2: 27.1863
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 19.825
+      y1: 26.2
+      x2: 21.0363
+      y2: 26.2
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 23.3622
+      y1: 23.8741
+      x2: 23.3622
+      y2: 23.6
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 21.0363
+      y1: 26.2
+      x2: 23.3622
+      y2: 23.8741
+    - net: 3V3
+      layer: F.Cu
+      width: 0.35
+      x1: 21.5018
+      y1: 43.7268
+      x2: 21.475
+      y2: 43.7
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 21.5018
+      y1: 44.1848
+      x2: 21.5018
+      y2: 43.7268
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 21.7382
+      y1: 44.4212
+      x2: 21.5018
+      y2: 44.1848
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 23.3817
+      y1: 44.4212
+      x2: 21.7382
+      y2: 44.4212
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 23.3817
+      y1: 44.4212
+      x2: 23.3817
+      y2: 37.8895
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 23.3817
+      y1: 44.4212
+      x2: 23.3817
+      y2: 45.3
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 22.775
+      y1: 45.3
+      x2: 23.3817
+      y2: 45.3
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 25.8249
+      y1: 45.7787
+      x2: 25.8249
+      y2: 37.561
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 23.08
+      y1: 48.5236
+      x2: 25.8249
+      y2: 45.7787
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 21.8986
+      y1: 48.5236
+      x2: 23.08
+      y2: 48.5236
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 20.975
+      y1: 47.6
+      x2: 21.8986
+      y2: 48.5236
+    - net: 3V3
+      layer: B.Cu
+      width: 0.5
+      x1: 23.9288
+      y1: 32.6997
+      x2: 23.4498
+      y2: 32.2207
+    - net: 3V3
+      layer: B.Cu
+      width: 0.5
+      x1: 23.9288
+      y1: 34.9618
+      x2: 23.9288
+      y2: 32.6997
+    - net: 3V3
+      layer: B.Cu
+      width: 0.5
+      x1: 24.0386
+      y1: 35.0716
+      x2: 23.9288
+      y2: 34.9618
+    - net: 3V3
+      layer: B.Cu
+      width: 0.5
+      x1: 24.0386
+      y1: 37.561
+      x2: 24.0386
+      y2: 35.0716
+    - net: 3V3
+      layer: B.Cu
+      width: 0.5
+      x1: 23.7102
+      y1: 37.561
+      x2: 24.0386
+      y2: 37.561
+    - net: 3V3
+      layer: B.Cu
+      width: 0.5
+      x1: 23.3817
+      y1: 37.8895
+      x2: 23.7102
+      y2: 37.561
+    - net: 3V3
+      layer: B.Cu
+      width: 0.5
+      x1: 24.0386
+      y1: 37.561
+      x2: 25.8249
+      y2: 37.561
+    - net: 3V3
+      layer: B.Cu
+      width: 0.5
+      x1: 20.26
+      y1: 9.9264
+      x2: 9.47
+      y2: 9.9264
+    - net: 3V3
+      layer: B.Cu
+      width: 0.5
+      x1: 24.62
+      y1: 14.2864
+      x2: 20.26
+      y2: 9.9264
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 8.9317
+      y1: 9.3881
+      x2: 8.9317
+      y2: 9.05
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 9.47
+      y1: 9.9264
+      x2: 8.9317
+      y2: 9.3881
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 8.1
+      y1: 9.05
+      x2: 8.9317
+      y2: 9.05
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 24.4
+      y1: 14.5064
+      x2: 24.62
+      y2: 14.2864
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 24.4
+      y1: 16.56
+      x2: 24.4
+      y2: 14.5064
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 23.3111
+      y1: 17.6489
+      x2: 24.4
+      y2: 16.56
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 23.3111
+      y1: 23.2166
+      x2: 23.3111
+      y2: 17.6489
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 23.3622
+      y1: 23.2677
+      x2: 23.3111
+      y2: 23.2166
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 23.3622
+      y1: 23.6
+      x2: 23.3622
+      y2: 23.2677
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 24.62
+      y1: 14.1675
+      x2: 25.5375
+      y2: 13.25
+    - net: 3V3
+      layer: F.Cu
+      width: 0.5
+      x1: 24.62
+      y1: 14.2864
+      x2: 24.62
+      y2: 14.1675
+    - net: 5V_VBUS
+      layer: F.Cu
+      width: 0.5
+      x1: 7.275
+      y1: 21.1
+      x2: 6.58
+      y2: 21.1
+    - net: 5V_VBUS
+      layer: F.Cu
+      width: 0.5
+      x1: 8.8625
+      y1: 19.5125
+      x2: 7.275
+      y2: 21.1
+    - net: 5V_VBUS
+      layer: F.Cu
+      width: 0.5
+      x1: 8.8625
+      y1: 19.0696
+      x2: 8.8625
+      y2: 19.5125
+    - net: 5V_VBUS
+      layer: F.Cu
+      width: 0.5
+      x1: 7.2328
+      y1: 25.9
+      x2: 6.58
+      y2: 25.9
+    - net: 5V_VBUS
+      layer: F.Cu
+      width: 0.5
+      x1: 8.702
+      y1: 27.3692
+      x2: 7.2328
+      y2: 25.9
+    - net: 5V_VBUS
+      layer: F.Cu
+      width: 0.5
+      x1: 8.702
+      y1: 27.6053
+      x2: 8.702
+      y2: 27.3692
+    - net: 5V_VBUS
+      layer: F.Cu
+      width: 0.5
+      x1: 25.075
+      y1: 24.975
+      x2: 23.45
+      y2: 26.6
+    - net: 5V_VBUS
+      layer: F.Cu
+      width: 0.5
+      x1: 25.4834
+      y1: 24.975
+      x2: 25.075
+      y2: 24.975
+    - net: 5V_VBUS
+      layer: B.Cu
+      width: 0.5
+      x1: 8.702
+      y1: 19.2301
+      x2: 8.702
+      y2: 27.6053
+    - net: 5V_VBUS
+      layer: B.Cu
+      width: 0.5
+      x1: 8.8625
+      y1: 19.0696
+      x2: 8.702
+      y2: 19.2301
+    - net: 5V_VBUS
+      layer: B.Cu
+      width: 0.5
+      x1: 16.7913
+      y1: 33.7887
+      x2: 18.08
+      y2: 32.5
+    - net: 5V_VBUS
+      layer: B.Cu
+      width: 0.5
+      x1: 6.8257
+      y1: 33.7887
+      x2: 16.7913
+      y2: 33.7887
+    - net: 5V_VBUS
+      layer: B.Cu
+      width: 0.5
+      x1: 6.6382
+      y1: 33.6012
+      x2: 6.8257
+      y2: 33.7887
+    - net: 5V_VBUS
+      layer: B.Cu
+      width: 0.5
+      x1: 6.6382
+      y1: 29.6691
+      x2: 6.6382
+      y2: 33.6012
+    - net: 5V_VBUS
+      layer: B.Cu
+      width: 0.5
+      x1: 8.702
+      y1: 27.6053
+      x2: 6.6382
+      y2: 29.6691
+    - net: 5V_VBUS
+      layer: B.Cu
+      width: 0.5
+      x1: 18.08
+      y1: 32.5
+      x2: 18.08
+      y2: 31.8591
+    - net: 5V_VBUS
+      layer: F.Cu
+      width: 0.5
+      x1: 22.1077
+      y1: 14.6014
+      x2: 22.5472
+      y2: 15.0409
+    - net: 5V_VBUS
+      layer: F.Cu
+      width: 0.5
+      x1: 22.1077
+      y1: 13.8463
+      x2: 22.1077
+      y2: 14.6014
+    - net: 5V_VBUS
+      layer: F.Cu
+      width: 0.5
+      x1: 22.704
+      y1: 13.25
+      x2: 22.1077
+      y2: 13.8463
+    - net: 5V_VBUS
+      layer: F.Cu
+      width: 0.5
+      x1: 23.2625
+      y1: 13.25
+      x2: 22.704
+      y2: 13.25
+    - net: 5V_VBUS
+      layer: F.Cu
+      width: 0.5
+      x1: 22.6563
+      y1: 15.15
+      x2: 23.2625
+      y2: 15.15
+    - net: 5V_VBUS
+      layer: F.Cu
+      width: 0.5
+      x1: 22.5472
+      y1: 15.0409
+      x2: 22.6563
+      y2: 15.15
+    - net: 5V_VBUS
+      layer: F.Cu
+      width: 0.5
+      x1: 22.5472
+      y1: 23.4876
+      x2: 22.6305
+      y2: 23.5709
+    - net: 5V_VBUS
+      layer: F.Cu
+      width: 0.5
+      x1: 22.5472
+      y1: 15.0409
+      x2: 22.5472
+      y2: 23.4876
+    - net: 5V_VBUS
+      layer: B.Cu
+      width: 0.5
+      x1: 22.6305
+      y1: 23.5709
+      x2: 24.2382
+      y2: 25.1786
+    - net: 5V_VBUS
+      layer: B.Cu
+      width: 0.5
+      x1: 18.08
+      y1: 31.3367
+      x2: 24.2382
+      y2: 25.1786
+    - net: 5V_VBUS
+      layer: B.Cu
+      width: 0.5
+      x1: 18.08
+      y1: 31.8591
+      x2: 18.08
+      y2: 31.3367
+    - net: 5V_VBUS
+      layer: B.Cu
+      width: 0.5
+      x1: 24.4417
+      y1: 24.975
+      x2: 25.4834
+      y2: 24.975
+    - net: 5V_VBUS
+      layer: B.Cu
+      width: 0.5
+      x1: 24.2382
+      y1: 25.1786
+      x2: 24.4417
+      y2: 24.975
+    - net: GND
+      layer: F.Cu
+      width: 0.45
+      x1: 21.475
+      y1: 45.3
+      x2: 21.475
+      y2: 46.0207
+    - net: GND
+      layer: F.Cu
+      width: 0.45
+      x1: 21.475
+      y1: 46.45
+      x2: 22.625
+      y2: 47.6
+    - net: GND
+      layer: F.Cu
+      width: 0.45
+      x1: 21.475
+      y1: 46.0207
+      x2: 21.475
+      y2: 46.45
+    - net: GND
+      layer: F.Cu
+      width: 0.45
+      x1: 20.825
+      y1: 43.7
+      x2: 20.2433
+      y2: 43.7
+    - net: GND
+      layer: F.Cu
+      width: 0.45
+      x1: 20.1527
+      y1: 44.5
+      x2: 16.025
+      y2: 44.5
+    - net: GND
+      layer: F.Cu
+      width: 0.45
+      x1: 20.1527
+      y1: 45.7027
+      x2: 20.1527
+      y2: 44.5
+    - net: GND
+      layer: F.Cu
+      width: 0.45
+      x1: 20.4707
+      y1: 46.0207
+      x2: 20.1527
+      y2: 45.7027
+    - net: GND
+      layer: F.Cu
+      width: 0.45
+      x1: 21.475
+      y1: 46.0207
+      x2: 20.4707
+      y2: 46.0207
+    - net: GND
+      layer: F.Cu
+      width: 0.45
+      x1: 20.1527
+      y1: 43.7906
+      x2: 20.2433
+      y2: 43.7
+    - net: GND
+      layer: F.Cu
+      width: 0.45
+      x1: 20.1527
+      y1: 44.5
+      x2: 20.1527
+      y2: 43.7906
+    - net: GND
+      layer: F.Cu
+      width: 0.45
+      x1: 24.5236
+      y1: 45.7014
+      x2: 22.625
+      y2: 47.6
+    - net: GND
+      layer: F.Cu
+      width: 0.45
+      x1: 24.5236
+      y1: 35.572
+      x2: 24.5236
+      y2: 45.7014
+    - net: GND
+      layer: F.Cu
+      width: 0.45
+      x1: 13.0419
+      y1: 44.5
+      x2: 10.75
+      y2: 44.5
+    - net: GND
+      layer: F.Cu
+      width: 0.45
+      x1: 13.9236
+      y1: 43.6183
+      x2: 13.0419
+      y2: 44.5
+    - net: GND
+      layer: F.Cu
+      width: 0.45
+      x1: 15.1433
+      y1: 43.6183
+      x2: 13.9236
+      y2: 43.6183
+    - net: GND
+      layer: F.Cu
+      width: 0.45
+      x1: 16.025
+      y1: 44.5
+      x2: 15.1433
+      y2: 43.6183
     vias:
-    - net: 3V3
-      x: 19.6313
-      y: 32.3733
+    - net: TP_U0TX
+      x: 17.2275
+      y: 13.9271
       size: 0.6
       drill: 0.3
-    - net: 3V3
-      x: 20.207
-      y: 30.7606
-      size: 0.6
-      drill: 0.3
-    - net: 3V3
-      x: 20.4115
-      y: 35.734
-      size: 0.6
-      drill: 0.3
-    - net: 3V3
-      x: 23.2767
-      y: 36.9411
-      size: 0.6
-      drill: 0.3
-    - net: 3V3
-      x: 26.5725
-      y: 36.8115
-      size: 0.6
-      drill: 0.3
-    - net: 5V_VBUS
-      x: 11.2421
-      y: 23.5851
-      size: 0.6
-      drill: 0.3
-    - net: 5V_VBUS
-      x: 23.87
-      y: 19.0935
-      size: 0.6
-      drill: 0.3
-    - net: GND
-      x: 5.0624
-      y: 27.8401
-      size: 0.6
-      drill: 0.3
-    - net: GND
-      x: 5.85
-      y: 21.175
-      size: 0.6
-      drill: 0.3
-    - net: GND
-      x: 7.3889
-      y: 15.2513
-      size: 0.6
-      drill: 0.3
-    - net: GND
-      x: 9.7752
-      y: 21.9938
-      size: 0.6
-      drill: 0.3
-    - net: GND
-      x: 9.9058
-      y: 25.5698
-      size: 0.6
-      drill: 0.3
-    - net: GND
-      x: 11.2093
-      y: 25.8402
-      size: 0.6
-      drill: 0.3
-    - net: GND
-      x: 15.6152
-      y: 21.8413
-      size: 0.6
-      drill: 0.3
-    - net: GND
-      x: 16.4415
-      y: 34.9565
-      size: 0.6
-      drill: 0.3
-    - net: GND
-      x: 17.0379
-      y: 22.7797
-      size: 0.6
-      drill: 0.3
-    - net: GND
-      x: 18.4684
-      y: 33.9316
-      size: 0.6
-      drill: 0.3
-    - net: GND
-      x: 19.6298
-      y: 25.3953
-      size: 0.6
-      drill: 0.3
-    - net: GND
-      x: 20.3016
-      y: 29.8621
-      size: 0.6
-      drill: 0.3
-    - net: GND
-      x: 21.0193
-      y: 34.0035
-      size: 0.6
-      drill: 0.3
-    - net: GND
-      x: 23.9176
-      y: 25.0471
-      size: 0.6
-      drill: 0.3
-    - net: GND
-      x: 24.3249
-      y: 34.831
-      size: 0.6
-      drill: 0.3
-    - net: GND
-      x: 27.246
-      y: 34.831
-      size: 0.6
-      drill: 0.3
-    - net: I2C_SCL
-      x: 12.9799
-      y: 11.977
-      size: 0.6
-      drill: 0.3
-    - net: I2C_SCL
-      x: 17.9843
-      y: 29.3131
-      size: 0.6
-      drill: 0.3
-    - net: I2C_SDA
-      x: 9.7336
-      y: 16.2633
-      size: 0.6
-      drill: 0.3
-    - net: I2C_SDA
-      x: 12.0116
-      y: 21.9654
-      size: 0.6
-      drill: 0.3
-    - net: I2C_SDA
-      x: 12.0626
-      y: 12.782
-      size: 0.6
-      drill: 0.3
-    - net: I2C_SDA
-      x: 13.8189
-      y: 25.8043
-      size: 0.6
-      drill: 0.3
-    - net: I2C_SDA
-      x: 22.5821
-      y: 37.794
-      size: 0.6
-      drill: 0.3
-    - net: LED_K
-      x: 3.985
-      y: 16.1405
-      size: 0.6
-      drill: 0.3
-    - net: LED_K
-      x: 10.4332
-      y: 12.6776
-      size: 0.6
-      drill: 0.3
-    - net: RADAR_OUT
-      x: 8.8626
-      y: 21.9938
+    - net: TP_U0TX
+      x: 14.8069
+      y: 24.9601
       size: 0.6
       drill: 0.3
     - net: TP_U0RX
-      x: 12.59
-      y: 18.4639
+      x: 17.8603
+      y: 13.0216
       size: 0.6
       drill: 0.3
     - net: TP_U0RX
-      x: 13.0685
-      y: 23.8488
-      size: 0.6
-      drill: 0.3
-    - net: TP_U0TX
-      x: 11.343
-      y: 29.3058
-      size: 0.6
-      drill: 0.3
-    - net: TP_U0TX
-      x: 12.1094
-      y: 26.7932
-      size: 0.6
-      drill: 0.3
-    - net: TP_U0TX
-      x: 14.4428
-      y: 23.0
-      size: 0.6
-      drill: 0.3
-    - net: TP_U0TX
-      x: 15.2935
-      y: 18.3475
+      x: 12.3204
+      y: 24.5
       size: 0.6
       drill: 0.3
     - net: UART_RX
-      x: 15.909
-      y: 12.6868
+      x: 14.485
+      y: 19.0696
       size: 0.6
       drill: 0.3
     - net: UART_TX
-      x: 14.65
-      y: 12.443
+      x: 14.8125
+      y: 21.9875
       size: 0.6
       drill: 0.3
-    - net: USB_DM
-      x: 5.0507
-      y: 20.4634
+    - net: I2C_SDA
+      x: 16.3863
+      y: 15.2487
       size: 0.6
       drill: 0.3
-    - net: USB_DM
-      x: 12.3025
-      y: 16.6422
+    - net: I2C_SDA
+      x: 18.015
+      y: 20.7535
+      size: 0.6
+      drill: 0.3
+    - net: I2C_SDA
+      x: 17.0905
+      y: 30.292
+      size: 0.6
+      drill: 0.3
+    - net: EN
+      x: 9.4775
+      y: 15.2487
+      size: 0.6
+      drill: 0.3
+    - net: EN
+      x: 11.8165
+      y: 18.2431
       size: 0.6
       drill: 0.3
     - net: USB_DP
-      x: 5.2034
-      y: 19.5683
+      x: 10.0013
+      y: 14.1221
       size: 0.6
       drill: 0.3
     - net: USB_DP
-      x: 11.265
-      y: 16.6422
+      x: 7.861
+      y: 22.9709
       size: 0.6
       drill: 0.3
-
+    - net: USB_DM
+      x: 18.7586
+      y: 14.3237
+      size: 0.6
+      drill: 0.3
+    - net: USB_DM
+      x: 5.1613
+      y: 22.2191
+      size: 0.6
+      drill: 0.3
+    - net: 3V3
+      x: 23.4498
+      y: 32.2207
+      size: 0.6
+      drill: 0.3
+    - net: 3V3
+      x: 23.3817
+      y: 37.8895
+      size: 0.6
+      drill: 0.3
+    - net: 3V3
+      x: 25.8249
+      y: 37.561
+      size: 0.6
+      drill: 0.3
+    - net: 3V3
+      x: 24.62
+      y: 14.2864
+      size: 0.6
+      drill: 0.3
+    - net: 3V3
+      x: 9.47
+      y: 9.9264
+      size: 0.6
+      drill: 0.3
+    - net: 5V_VBUS
+      x: 8.8625
+      y: 19.0696
+      size: 0.6
+      drill: 0.3
+    - net: 5V_VBUS
+      x: 8.702
+      y: 27.6053
+      size: 0.6
+      drill: 0.3
+    - net: 5V_VBUS
+      x: 25.4834
+      y: 24.975
+      size: 0.6
+      drill: 0.3
+    - net: 5V_VBUS
+      x: 22.6305
+      y: 23.5709
+      size: 0.6
+      drill: 0.3
+    - net: GND
+      x: 23.3069
+      y: 35.3748
+      size: 0.6
+      drill: 0.3
 mechanical:
   radar:
     module: HLK-LD2410C
@@ -2875,532 +2465,931 @@ components:
   value: ESP32-C3-MINI-1-N4
   footprint: RF_Module:ESP32-C3-MINI-1
   side: front
-  x_mm: 13.0
-  y_mm: 8.3
+  x_mm: 14.0
+  y_mm: 8.75
   width_mm: 13.2
   height_mm: 16.6
   courtyard_mm: 0.0
   rotation_deg: 0
-  silk_ref_at_mm: [-4.6, -6.7]
+  silk_ref_at_mm:
+  - -4.6
+  - -6.9
   pads:
-  - number: 3V3
-    x_mm: -5.0
-    y_mm: 5.3
-    w_mm: 0.75
-    h_mm: 0.65
+  - number: '1'
+    x_mm: -5.9
+    y_mm: -1.3
+    w_mm: 0.8
+    h_mm: 0.4
     shape: rect
-  - number: EN
-    x_mm: -3.75
-    y_mm: 5.3
-    w_mm: 0.75
-    h_mm: 0.65
+  - number: '2'
+    x_mm: -5.9
+    y_mm: -0.5
+    w_mm: 0.8
+    h_mm: 0.4
     shape: rect
-  - number: IO3
-    x_mm: -2.5
-    y_mm: 5.3
-    w_mm: 0.75
-    h_mm: 0.65
+  - number: '3'
+    x_mm: -5.9
+    y_mm: 0.3
+    w_mm: 0.8
+    h_mm: 0.4
     shape: rect
-  - number: IO4
-    x_mm: -1.25
-    y_mm: 5.3
-    w_mm: 0.75
-    h_mm: 0.65
+  - number: '4'
+    x_mm: -5.9
+    y_mm: 1.1
+    w_mm: 0.8
+    h_mm: 0.4
     shape: rect
-  - number: IO5
+  - number: '5'
+    x_mm: -5.9
+    y_mm: 1.9
+    w_mm: 0.8
+    h_mm: 0.4
+    shape: rect
+  - number: '6'
+    x_mm: -5.9
+    y_mm: 2.7
+    w_mm: 0.8
+    h_mm: 0.4
+    shape: rect
+  - number: '7'
+    x_mm: -5.9
+    y_mm: 3.5
+    w_mm: 0.8
+    h_mm: 0.4
+    shape: rect
+  - number: '8'
+    x_mm: -5.9
+    y_mm: 4.3
+    w_mm: 0.8
+    h_mm: 0.4
+    shape: rect
+  - number: '9'
+    x_mm: -5.9
+    y_mm: 5.1
+    w_mm: 0.8
+    h_mm: 0.4
+    shape: rect
+  - number: '10'
+    x_mm: -5.9
+    y_mm: 5.9
+    w_mm: 0.8
+    h_mm: 0.4
+    shape: rect
+  - number: '11'
+    x_mm: -5.9
+    y_mm: 6.7
+    w_mm: 0.8
+    h_mm: 0.4
+    shape: rect
+  - number: '12'
+    x_mm: -4.8
+    y_mm: 7.6
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '13'
+    x_mm: -4.0
+    y_mm: 7.6
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '14'
+    x_mm: -3.2
+    y_mm: 7.6
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '15'
+    x_mm: -2.4
+    y_mm: 7.6
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '16'
+    x_mm: -1.6
+    y_mm: 7.6
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '17'
+    x_mm: -0.8
+    y_mm: 7.6
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '18'
     x_mm: 0.0
-    y_mm: 5.3
-    w_mm: 0.75
-    h_mm: 0.65
+    y_mm: 7.6
+    w_mm: 0.4
+    h_mm: 0.8
     shape: rect
-  - number: IO6
-    x_mm: 1.25
-    y_mm: 5.3
-    w_mm: 0.75
-    h_mm: 0.65
+  - number: '19'
+    x_mm: 0.8
+    y_mm: 7.6
+    w_mm: 0.4
+    h_mm: 0.8
     shape: rect
-  - number: IO7
-    x_mm: 2.5
-    y_mm: 5.3
-    w_mm: 0.75
-    h_mm: 0.65
+  - number: '20'
+    x_mm: 1.6
+    y_mm: 7.6
+    w_mm: 0.4
+    h_mm: 0.8
     shape: rect
-  - number: IO9
-    x_mm: 3.75
-    y_mm: 5.3
-    w_mm: 0.75
-    h_mm: 0.65
+  - number: '21'
+    x_mm: 2.4
+    y_mm: 7.6
+    w_mm: 0.4
+    h_mm: 0.8
     shape: rect
-  - number: IO8
-    x_mm: 5.0
-    y_mm: 5.3
-    w_mm: 0.75
-    h_mm: 0.65
+  - number: '22'
+    x_mm: 3.2
+    y_mm: 7.6
+    w_mm: 0.4
+    h_mm: 0.8
     shape: rect
-  - number: GND
-    x_mm: -4.375
+  - number: '23'
+    x_mm: 4.0
+    y_mm: 7.6
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '24'
+    x_mm: 4.8
+    y_mm: 7.6
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '25'
+    x_mm: 5.9
     y_mm: 6.7
-    w_mm: 0.75
-    h_mm: 0.65
+    w_mm: 0.8
+    h_mm: 0.4
     shape: rect
-  - number: IO10
-    x_mm: -3.125
-    y_mm: 6.7
-    w_mm: 0.75
-    h_mm: 0.65
+  - number: '26'
+    x_mm: 5.9
+    y_mm: 5.9
+    w_mm: 0.8
+    h_mm: 0.4
     shape: rect
-  - number: IO18
-    x_mm: -1.875
-    y_mm: 6.7
-    w_mm: 0.75
-    h_mm: 0.65
+  - number: '27'
+    x_mm: 5.9
+    y_mm: 5.1
+    w_mm: 0.8
+    h_mm: 0.4
     shape: rect
-  - number: IO19
-    x_mm: -0.625
-    y_mm: 6.7
-    w_mm: 0.75
-    h_mm: 0.65
+  - number: '28'
+    x_mm: 5.9
+    y_mm: 4.3
+    w_mm: 0.8
+    h_mm: 0.4
     shape: rect
-  - number: IO20
-    x_mm: 0.625
-    y_mm: 6.7
-    w_mm: 0.75
-    h_mm: 0.65
+  - number: '29'
+    x_mm: 5.9
+    y_mm: 3.5
+    w_mm: 0.8
+    h_mm: 0.4
     shape: rect
-  - number: IO21
-    x_mm: 1.875
-    y_mm: 6.7
-    w_mm: 0.75
-    h_mm: 0.65
+  - number: '30'
+    x_mm: 5.9
+    y_mm: 2.7
+    w_mm: 0.8
+    h_mm: 0.4
     shape: rect
-  - number: IO2
-    x_mm: 3.125
-    y_mm: 6.7
-    w_mm: 0.75
-    h_mm: 0.65
+  - number: '31'
+    x_mm: 5.9
+    y_mm: 1.9
+    w_mm: 0.8
+    h_mm: 0.4
     shape: rect
-  - number: BOOT
-    x_mm: 4.375
-    y_mm: 6.7
-    w_mm: 0.75
-    h_mm: 0.65
+  - number: '32'
+    x_mm: 5.9
+    y_mm: 1.1
+    w_mm: 0.8
+    h_mm: 0.4
+    shape: rect
+  - number: '33'
+    x_mm: 5.9
+    y_mm: 0.3
+    w_mm: 0.8
+    h_mm: 0.4
+    shape: rect
+  - number: '34'
+    x_mm: 5.9
+    y_mm: -0.5
+    w_mm: 0.8
+    h_mm: 0.4
+    shape: rect
+  - number: '35'
+    x_mm: 5.9
+    y_mm: -1.3
+    w_mm: 0.8
+    h_mm: 0.4
+    shape: rect
+  - number: '36'
+    x_mm: 4.8
+    y_mm: -2.2
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '37'
+    x_mm: 4.0
+    y_mm: -2.2
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '38'
+    x_mm: 3.2
+    y_mm: -2.2
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '39'
+    x_mm: 2.4
+    y_mm: -2.2
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '40'
+    x_mm: 1.6
+    y_mm: -2.2
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '41'
+    x_mm: 0.8
+    y_mm: -2.2
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '42'
+    x_mm: -0.0
+    y_mm: -2.2
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '43'
+    x_mm: -0.8
+    y_mm: -2.2
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '44'
+    x_mm: -1.6
+    y_mm: -2.2
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '45'
+    x_mm: -2.4
+    y_mm: -2.2
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '46'
+    x_mm: -3.2
+    y_mm: -2.2
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '47'
+    x_mm: -4.0
+    y_mm: -2.2
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '48'
+    x_mm: -4.8
+    y_mm: -2.2
+    w_mm: 0.4
+    h_mm: 0.8
+    shape: rect
+  - number: '49_1'
+    kicad_pad_number: '49'
+    x_mm: -1.975
+    y_mm: 0.725
+    w_mm: 1.45
+    h_mm: 1.45
+    shape: roundrect
+  - number: '49_2'
+    kicad_pad_number: '49'
+    x_mm: -1.975
+    y_mm: 2.7
+    w_mm: 1.45
+    h_mm: 1.45
+    shape: rect
+  - number: '49_3'
+    kicad_pad_number: '49'
+    x_mm: -1.975
+    y_mm: 4.675
+    w_mm: 1.45
+    h_mm: 1.45
+    shape: rect
+  - number: '49_4'
+    kicad_pad_number: '49'
+    x_mm: 0.0
+    y_mm: 0.725
+    w_mm: 1.45
+    h_mm: 1.45
+    shape: rect
+  - number: '49_5'
+    kicad_pad_number: '49'
+    x_mm: 0.0
+    y_mm: 2.7
+    w_mm: 1.45
+    h_mm: 1.45
+    shape: rect
+  - number: '49_6'
+    kicad_pad_number: '49'
+    x_mm: 0.0
+    y_mm: 4.675
+    w_mm: 1.45
+    h_mm: 1.45
+    shape: rect
+  - number: '49_7'
+    kicad_pad_number: '49'
+    x_mm: 1.975
+    y_mm: 0.725
+    w_mm: 1.45
+    h_mm: 1.45
+    shape: rect
+  - number: '49_8'
+    kicad_pad_number: '49'
+    x_mm: 1.975
+    y_mm: 2.7
+    w_mm: 1.45
+    h_mm: 1.45
+    shape: rect
+  - number: '49_9'
+    kicad_pad_number: '49'
+    x_mm: 1.975
+    y_mm: 4.675
+    w_mm: 1.45
+    h_mm: 1.45
+    shape: rect
+  - number: '50'
+    x_mm: 5.95
+    y_mm: -2.25
+    w_mm: 0.7
+    h_mm: 0.7
+    shape: rect
+  - number: '51'
+    x_mm: 5.95
+    y_mm: 7.65
+    w_mm: 0.7
+    h_mm: 0.7
+    shape: rect
+  - number: '52'
+    x_mm: -5.95
+    y_mm: 7.65
+    w_mm: 0.7
+    h_mm: 0.7
+    shape: rect
+  - number: '53'
+    x_mm: -5.95
+    y_mm: -2.25
+    w_mm: 0.7
+    h_mm: 0.7
     shape: rect
 - ref: J1
-  value: 16P USB Type-C side-entry
-  footprint: Connector_USB:USB_C_Receptacle_USB2.0
+  value: 16P USB Type-C side-entry (GCT USB4110)
+  footprint: Connector_USB:USB_C_Receptacle_GCT_USB4110
   side: front
-  x_mm: 3.6
-  y_mm: 22.0
-  width_mm: 7.2
-  height_mm: 9.0
+  x_mm: 2.9
+  y_mm: 23.5
+  width_mm: 12.4
+  height_mm: 8.6
   courtyard_mm: 0.0
-  silk_ref_at_mm: [1.6, -5.0]
+  rotation_deg: 270
+  silk_ref_at_mm:
+  - -6.6
+  - 2.0
   pads:
-  - number: VBUS
-    x_mm: 3.1
-    y_mm: 0.0
-    w_mm: 0.5
-    h_mm: 0.8
-    shape: rect
-  - number: GND
-    x_mm: 2.25
-    y_mm: 0.0
-    w_mm: 0.5
-    h_mm: 0.8
-    shape: rect
-  - number: D-
-    x_mm: 1.4
-    y_mm: 0.0
-    w_mm: 0.5
-    h_mm: 0.8
-    shape: rect
-  - number: D+
-    x_mm: 0.55
-    y_mm: 0.0
-    w_mm: 0.5
-    h_mm: 0.8
-    shape: rect
-  - number: CC1
-    x_mm: -0.1
-    y_mm: 1.4
-    w_mm: 0.5
-    h_mm: 0.8
-    shape: rect
-  - number: CC2
-    x_mm: 1.4
-    y_mm: 1.4
-    w_mm: 0.5
-    h_mm: 0.8
-    shape: rect
-  - number: SHIELD_1
-    x_mm: -0.4
-    y_mm: 3.0
-    w_mm: 1.6
-    h_mm: 1.6
-    shape: rect
-    hole_mm: 0.9
-    plated: true
-  - number: SHIELD_2
-    x_mm: -0.4
-    y_mm: -3.0
-    w_mm: 1.6
-    h_mm: 1.6
-    shape: rect
-    hole_mm: 0.9
-    plated: true
+  - number: PEG1
+    kicad_pad_number: ''
+    x_mm: -2.89
+    y_mm: -2.605
+    w_mm: 0.65
+    h_mm: 0.65
+    shape: circle
+    hole_mm: 0.65
+    plated: false
+  - number: PEG2
+    kicad_pad_number: ''
+    x_mm: 2.89
+    y_mm: -2.605
+    w_mm: 0.65
+    h_mm: 0.65
+    shape: circle
+    hole_mm: 0.65
+    plated: false
+  - number: A1
+    x_mm: -3.2
+    y_mm: -3.68
+    w_mm: 0.6
+    h_mm: 1.15
+    shape: roundrect
+  - number: A4
+    x_mm: -2.4
+    y_mm: -3.68
+    w_mm: 0.6
+    h_mm: 1.15
+    shape: roundrect
+  - number: A5
+    x_mm: -1.25
+    y_mm: -3.68
+    w_mm: 0.3
+    h_mm: 1.15
+    shape: roundrect
+  - number: A6
+    x_mm: -0.25
+    y_mm: -3.68
+    w_mm: 0.3
+    h_mm: 1.15
+    shape: roundrect
+  - number: A7
+    x_mm: 0.25
+    y_mm: -3.68
+    w_mm: 0.3
+    h_mm: 1.15
+    shape: roundrect
+  - number: A8
+    x_mm: 1.25
+    y_mm: -3.68
+    w_mm: 0.3
+    h_mm: 1.15
+    shape: roundrect
+  - number: A9
+    x_mm: 2.4
+    y_mm: -3.68
+    w_mm: 0.6
+    h_mm: 1.15
+    shape: roundrect
+  - number: A12
+    x_mm: 3.2
+    y_mm: -3.68
+    w_mm: 0.6
+    h_mm: 1.15
+    shape: roundrect
+  - number: B1
+    x_mm: 3.2
+    y_mm: -3.68
+    w_mm: 0.6
+    h_mm: 1.15
+    shape: roundrect
+  - number: B4
+    x_mm: 2.4
+    y_mm: -3.68
+    w_mm: 0.6
+    h_mm: 1.15
+    shape: roundrect
+  - number: B5
+    x_mm: 1.75
+    y_mm: -3.68
+    w_mm: 0.3
+    h_mm: 1.15
+    shape: roundrect
+  - number: B6
+    x_mm: 0.75
+    y_mm: -3.68
+    w_mm: 0.3
+    h_mm: 1.15
+    shape: roundrect
+  - number: B7
+    x_mm: -0.75
+    y_mm: -3.68
+    w_mm: 0.3
+    h_mm: 1.15
+    shape: roundrect
+  - number: B8
+    x_mm: -1.75
+    y_mm: -3.68
+    w_mm: 0.3
+    h_mm: 1.15
+    shape: roundrect
+  - number: B9
+    x_mm: -2.4
+    y_mm: -3.68
+    w_mm: 0.6
+    h_mm: 1.15
+    shape: roundrect
+  - number: B12
+    x_mm: -3.2
+    y_mm: -3.68
+    w_mm: 0.6
+    h_mm: 1.15
+    shape: roundrect
+  - number: SH1
+    kicad_pad_number: SH
+    x_mm: -5.11
+    y_mm: -3.105
+    w_mm: 2.18
+    h_mm: 2.0
+    shape: roundrect
+  - number: SH2
+    kicad_pad_number: SH
+    x_mm: -5.11
+    y_mm: 0.825
+    w_mm: 2.18
+    h_mm: 2.0
+    shape: roundrect
+  - number: SH3
+    kicad_pad_number: SH
+    x_mm: 5.11
+    y_mm: -3.105
+    w_mm: 2.18
+    h_mm: 2.0
+    shape: roundrect
+  - number: SH4
+    kicad_pad_number: SH
+    x_mm: 5.11
+    y_mm: 0.825
+    w_mm: 2.18
+    h_mm: 2.0
+    shape: roundrect
 - ref: U2
   value: AP2112K-3.3
   footprint: Package_TO_SOT_SMD:SOT-23-5
   side: front
-  x_mm: 24.0
-  y_mm: 13.8
-  width_mm: 2.6
+  x_mm: 24.4
+  y_mm: 14.2
+  width_mm: 3.6
   height_mm: 2.6
-  courtyard_mm: 0.25
-  silk_ref_at_mm: [0.0, -2.2]
+  courtyard_mm: 0.2
+  silk_ref_at_mm:
+  - 0.0
+  - -2.1
   pads:
   - number: '1'
-    x_mm: -1.0
-    y_mm: -1.0
-    w_mm: 0.6
-    h_mm: 0.9
-    shape: rect
+    x_mm: -1.1375
+    y_mm: -0.95
+    w_mm: 1.325
+    h_mm: 0.6
+    shape: roundrect
   - number: '2'
-    x_mm: -1.0
-    y_mm: 1.0
-    w_mm: 0.6
-    h_mm: 0.9
-    shape: rect
+    x_mm: -1.1375
+    y_mm: 0.0
+    w_mm: 1.325
+    h_mm: 0.6
+    shape: roundrect
   - number: '3'
-    x_mm: 0.0
-    y_mm: 1.3
-    w_mm: 0.6
-    h_mm: 0.8
-    shape: rect
+    x_mm: -1.1375
+    y_mm: 0.95
+    w_mm: 1.325
+    h_mm: 0.6
+    shape: roundrect
   - number: '4'
-    x_mm: 1.0
-    y_mm: 1.0
-    w_mm: 0.6
-    h_mm: 0.9
-    shape: rect
+    x_mm: 1.1375
+    y_mm: 0.95
+    w_mm: 1.325
+    h_mm: 0.6
+    shape: roundrect
   - number: '5'
-    x_mm: 1.0
-    y_mm: -1.0
-    w_mm: 0.6
-    h_mm: 0.9
-    shape: rect
+    x_mm: 1.1375
+    y_mm: -0.95
+    w_mm: 1.325
+    h_mm: 0.6
+    shape: roundrect
 - ref: SW1
   value: RST
-  footprint: Switch:SW_SPST_SKQG_WithStem
+  footprint: Button_Switch_SMD:SW_SPST_B3U-1000P
   side: front
-  x_mm: 14.0
-  y_mm: 20.8
-  width_mm: 3.2
-  height_mm: 3.2
-  courtyard_mm: 0.25
-  silk_ref_at_mm: [0.0, -2.2]
+  x_mm: 14.5
+  y_mm: 20.0
+  width_mm: 4.3
+  height_mm: 2.5
+  courtyard_mm: 0.2
+  silk_ref_at_mm:
+  - 0.0
+  - -1.95
   pads:
   - number: '1'
-    x_mm: -1.4
+    x_mm: -1.7
     y_mm: 0.0
-    w_mm: 1.0
-    h_mm: 0.7
-    shape: roundrect
+    w_mm: 0.9
+    h_mm: 1.7
+    shape: rect
   - number: '2'
-    x_mm: 1.4
+    x_mm: 1.7
     y_mm: 0.0
-    w_mm: 1.0
-    h_mm: 0.7
-    shape: roundrect
+    w_mm: 0.9
+    h_mm: 1.7
+    shape: rect
 - ref: SW2
   value: BOOT
-  footprint: Switch:SW_SPST_SKQG_WithStem
+  footprint: Button_Switch_SMD:SW_SPST_B3U-1000P
   side: front
-  x_mm: 20.0
-  y_mm: 19.0
-  width_mm: 3.2
-  height_mm: 3.2
-  courtyard_mm: 0.25
-  silk_ref_at_mm: [0.0, 2.35]
+  x_mm: 22.5
+  y_mm: 20.0
+  width_mm: 4.3
+  height_mm: 2.5
+  courtyard_mm: 0.2
+  silk_ref_at_mm:
+  - 0.0
+  - -1.95
   pads:
   - number: '1'
-    x_mm: -1.4
+    x_mm: -1.7
     y_mm: 0.0
-    w_mm: 1.0
-    h_mm: 0.7
-    shape: roundrect
+    w_mm: 0.9
+    h_mm: 1.7
+    shape: rect
   - number: '2'
-    x_mm: 1.4
+    x_mm: 1.7
     y_mm: 0.0
-    w_mm: 1.0
-    h_mm: 0.7
-    shape: roundrect
+    w_mm: 0.9
+    h_mm: 1.7
+    shape: rect
 - ref: R_CC1
   value: 5.1k
   footprint: Resistor_SMD:R_0603_1608Metric
   side: front
-  x_mm: 4.0
-  y_mm: 29.0
-  width_mm: 1.6
-  height_mm: 0.8
+  x_mm: 10.2
+  y_mm: 23.2
+  width_mm: 2.5
+  height_mm: 1.0
   courtyard_mm: 0.15
-  silk_ref_at_mm: [0.0, 1.35]
+  silk_ref_at_mm:
+  - 0.0
+  - -1.38
   silk_ref_visible: true
   pads:
   - number: '1'
-    x_mm: -0.8
+    x_mm: -0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
   - number: '2'
-    x_mm: 0.8
+    x_mm: 0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
 - ref: R_CC2
   value: 5.1k
   footprint: Resistor_SMD:R_0603_1608Metric
   side: front
-  x_mm: 7.0
-  y_mm: 29.0
-  width_mm: 1.6
-  height_mm: 0.8
+  x_mm: 10.2
+  y_mm: 25.8
+  width_mm: 2.5
+  height_mm: 1.0
   courtyard_mm: 0.15
-  silk_ref_at_mm: [0.0, 1.35]
+  silk_ref_at_mm:
+  - 0.0
+  - 1.38
   silk_ref_visible: true
   pads:
   - number: '1'
-    x_mm: -0.8
+    x_mm: -0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
   - number: '2'
-    x_mm: 0.8
+    x_mm: 0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
 - ref: R_EN
   value: 10k
   footprint: Resistor_SMD:R_0603_1608Metric
   side: front
-  x_mm: 10.0
-  y_mm: 28.0
-  width_mm: 1.6
-  height_mm: 0.8
+  x_mm: 14.5
+  y_mm: 23.6
+  width_mm: 2.5
+  height_mm: 1.0
   courtyard_mm: 0.15
-  silk_ref_at_mm: [0.0, 1.2]
+  silk_ref_at_mm:
+  - 0.0
+  - -1.38
   pads:
   - number: '1'
-    x_mm: -0.8
+    x_mm: -0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
   - number: '2'
-    x_mm: 0.8
+    x_mm: 0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
 - ref: R_SDA
   value: 4.7k
   footprint: Resistor_SMD:R_0603_1608Metric
   side: front
-  x_mm: 13.5
-  y_mm: 28.0
-  width_mm: 1.6
-  height_mm: 0.8
+  x_mm: 19.0
+  y_mm: 23.6
+  width_mm: 2.5
+  height_mm: 1.0
   courtyard_mm: 0.15
-  silk_ref_at_mm: [0.0, -1.15]
+  silk_ref_at_mm:
+  - 0.0
+  - -1.38
   pads:
   - number: '1'
-    x_mm: -0.8
+    x_mm: -0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
   - number: '2'
-    x_mm: 0.8
+    x_mm: 0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
 - ref: R_SCL
   value: 4.7k
   footprint: Resistor_SMD:R_0603_1608Metric
   side: front
-  x_mm: 17.0
-  y_mm: 28.0
-  width_mm: 1.6
-  height_mm: 0.8
+  x_mm: 19.0
+  y_mm: 26.2
+  width_mm: 2.5
+  height_mm: 1.0
   courtyard_mm: 0.15
-  silk_ref_at_mm: [0.0, -1.15]
+  silk_ref_at_mm:
+  - 0.0
+  - 1.38
   pads:
   - number: '1'
-    x_mm: -0.8
+    x_mm: -0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
   - number: '2'
-    x_mm: 0.8
+    x_mm: 0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
 - ref: R_LED
   value: 1k
   footprint: Resistor_SMD:R_0603_1608Metric
   side: front
-  x_mm: 5.0
-  y_mm: 15.0
-  width_mm: 1.6
-  height_mm: 0.8
+  x_mm: 4.4
+  y_mm: 12.6
+  width_mm: 2.5
+  height_mm: 1.0
   courtyard_mm: 0.15
-  silk_ref_at_mm: [0.0, -1.15]
+  silk_ref_at_mm:
+  - 0.0
+  - -1.38
   pads:
   - number: '1'
-    x_mm: -0.8
+    x_mm: -0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
   - number: '2'
-    x_mm: 0.8
+    x_mm: 0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
 - ref: D1
   value: LED 0603
   footprint: LED_SMD:LED_0603_1608Metric
   side: front
-  x_mm: 9.0
-  y_mm: 23.0
-  width_mm: 1.6
-  height_mm: 0.8
+  x_mm: 4.4
+  y_mm: 15.2
+  width_mm: 2.5
+  height_mm: 1.0
   courtyard_mm: 0.15
-  silk_ref_at_mm: [0.0, 1.4]
+  silk_ref_at_mm:
+  - 0.0
+  - 1.25
   pads:
-  - number: A
-    x_mm: -0.8
+  - number: '1'
+    x_mm: -0.7875
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.875
+    h_mm: 0.95
     shape: roundrect
-  - number: K
-    x_mm: 0.8
+  - number: '2'
+    x_mm: 0.7875
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.875
+    h_mm: 0.95
     shape: roundrect
 - ref: C_EN
   value: 1uF
   footprint: Capacitor_SMD:C_0603_1608Metric
   side: front
-  x_mm: 20.5
-  y_mm: 28.0
-  width_mm: 1.6
-  height_mm: 0.8
+  x_mm: 14.5
+  y_mm: 26.2
+  width_mm: 2.5
+  height_mm: 1.0
   courtyard_mm: 0.15
-  silk_ref_at_mm: [0.0, 1.15]
+  silk_ref_at_mm:
+  - 0.0
+  - 1.38
   pads:
   - number: '1'
-    x_mm: -0.8
+    x_mm: -0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
   - number: '2'
-    x_mm: 0.8
+    x_mm: 0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
 - ref: C_ESP
   value: 100nF
   footprint: Capacitor_SMD:C_0603_1608Metric
   side: front
-  x_mm: 22.0
-  y_mm: 26.5
-  width_mm: 1.6
-  height_mm: 0.8
+  x_mm: 24.4
+  y_mm: 23.6
+  width_mm: 2.5
+  height_mm: 1.0
   courtyard_mm: 0.15
-  silk_ref_at_mm: [0.0, -1.15]
+  silk_ref_at_mm:
+  - 0.0
+  - -1.38
   pads:
   - number: '1'
-    x_mm: -0.8
+    x_mm: -0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
   - number: '2'
-    x_mm: 0.8
+    x_mm: 0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
 - ref: C_VBUS
   value: 22uF
   footprint: Capacitor_SMD:C_0805_2012Metric
   side: front
-  x_mm: 16.0
-  y_mm: 35.0
-  width_mm: 2.0
-  height_mm: 1.25
+  x_mm: 24.4
+  y_mm: 26.6
+  width_mm: 2.9
+  height_mm: 1.45
   courtyard_mm: 0.15
-  silk_ref_at_mm: [-2.2, 0.0]
+  silk_ref_at_mm:
+  - 0.0
+  - -1.45
   silk_ref_visible: false
   pads:
   - number: '1'
-    x_mm: -0.9
+    x_mm: -0.95
     y_mm: 0.0
     w_mm: 1.0
-    h_mm: 1.2
+    h_mm: 1.45
     shape: roundrect
   - number: '2'
-    x_mm: 1.4
+    x_mm: 0.95
     y_mm: 0.0
     w_mm: 1.0
-    h_mm: 1.2
+    h_mm: 1.45
     shape: roundrect
 - ref: C_3V3
   value: 10uF
   footprint: Capacitor_SMD:C_0805_2012Metric
   side: front
-  x_mm: 20.0
-  y_mm: 35.0
-  width_mm: 2.0
-  height_mm: 1.25
+  x_mm: 24.4
+  y_mm: 29.6
+  width_mm: 2.9
+  height_mm: 1.45
   courtyard_mm: 0.15
-  silk_ref_at_mm: [2.5, -1.35]
+  silk_ref_at_mm:
+  - 0.0
+  - 1.45
+  silk_ref_visible: false
   pads:
   - number: '1'
-    x_mm: -0.9
+    x_mm: -0.95
     y_mm: 0.0
     w_mm: 1.0
-    h_mm: 1.2
+    h_mm: 1.45
     shape: roundrect
   - number: '2'
-    x_mm: 1.4
+    x_mm: 0.95
     y_mm: 0.0
     w_mm: 1.0
-    h_mm: 1.2
+    h_mm: 1.45
     shape: roundrect
 - ref: TP_U0RX
   value: GPIO20 U0RX
   footprint: TestPoint:TestPoint_Pad_D1.5mm
   side: front
-  x_mm: 10.0
-  y_mm: 35.0
+  x_mm: 10.5
+  y_mm: 29.2
   width_mm: 1.5
   height_mm: 1.5
   courtyard_mm: 0.2
-  silk_ref_at_mm: [-1.5, 0.0]
+  silk_ref_at_mm:
+  - -1.5
+  - 0.0
   silk_ref_visible: false
   pads:
   - number: '1'
@@ -3413,12 +3402,14 @@ components:
   value: GPIO21 U0TX
   footprint: TestPoint:TestPoint_Pad_D1.5mm
   side: front
-  x_mm: 13.0
-  y_mm: 35.0
+  x_mm: 14.0
+  y_mm: 29.2
   width_mm: 1.5
   height_mm: 1.5
   courtyard_mm: 0.2
-  silk_ref_at_mm: [1.5, 0.0]
+  silk_ref_at_mm:
+  - 1.5
+  - 0.0
   silk_ref_visible: false
   pads:
   - number: '1'
@@ -3437,7 +3428,9 @@ components:
   height_mm: 2.54
   courtyard_mm: 0.3
   rotation_deg: 0
-  silk_ref_at_mm: [0.0, -2.1]
+  silk_ref_at_mm:
+  - 0.0
+  - -2.1
   silk_pin_label_y_mm: 2.05
   pads:
   - number: TX
@@ -3482,158 +3475,163 @@ components:
     plated: true
 - ref: U3
   value: AHT20
-  footprint: Sensor:Sensor_AHT20
+  footprint: Sensor:ASAIR_AHT20_SMD-6_3.0x3.0mm
   side: front
-  x_mm: 9.8
-  y_mm: 44.8
+  x_mm: 9.5
+  y_mm: 44.5
   width_mm: 3.0
   height_mm: 3.0
   courtyard_mm: 0.15
-  silk_ref_at_mm: [0.0, -2.25]
+  silk_ref_at_mm:
+  - 0.0
+  - -2.3
   pads:
-  - number: SDA
-    x_mm: -1.45
-    y_mm: -0.95
+  - number: '1'
+    x_mm: -1.25
+    y_mm: -1.0
     w_mm: 0.7
     h_mm: 0.5
     shape: rect
-  - number: SCL
-    x_mm: -1.45
+  - number: '2'
+    x_mm: -1.25
     y_mm: 0.0
     w_mm: 0.7
     h_mm: 0.5
     shape: rect
-  - number: VDD
-    x_mm: -1.45
-    y_mm: 0.95
+  - number: '3'
+    x_mm: -1.25
+    y_mm: 1.0
     w_mm: 0.7
     h_mm: 0.5
     shape: rect
-  - number: GND
-    x_mm: 1.45
-    y_mm: -0.95
+  - number: '4'
+    x_mm: 1.25
+    y_mm: 1.0
     w_mm: 0.7
     h_mm: 0.5
     shape: rect
-  - number: NC1
-    x_mm: 1.45
+  - number: '5'
+    x_mm: 1.25
     y_mm: 0.0
     w_mm: 0.7
     h_mm: 0.5
     shape: rect
-    copper: false
-  - number: NC2
-    x_mm: 1.45
-    y_mm: 0.95
+  - number: '6'
+    x_mm: 1.25
+    y_mm: -1.0
     w_mm: 0.7
     h_mm: 0.5
     shape: rect
-    copper: false
 - ref: C_AHT20
   value: 100nF
   footprint: Capacitor_SMD:C_0603_1608Metric
   side: front
-  x_mm: 15.8
-  y_mm: 44.8
-  width_mm: 1.6
-  height_mm: 0.8
+  x_mm: 15.2
+  y_mm: 44.5
+  width_mm: 2.5
+  height_mm: 1.0
   courtyard_mm: 0.15
-  silk_ref_at_mm: [0.0, -1.15]
+  silk_ref_at_mm:
+  - 0.0
+  - -1.38
   pads:
   - number: '1'
-    x_mm: -0.8
+    x_mm: -0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
   - number: '2'
-    x_mm: 0.8
+    x_mm: 0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
 - ref: U4
   value: BMP280
-  footprint: Sensor:Sensor_BMP280_LGA-8
+  footprint: Package_LGA:Bosch_LGA-8_2x2.5mm_P0.65mm_ClockwisePinNumbering
   side: front
-  x_mm: 21.5
-  y_mm: 45.0
-  width_mm: 2.0
-  height_mm: 2.5
+  x_mm: 21.8
+  y_mm: 44.5
+  width_mm: 2.5
+  height_mm: 2.1
   courtyard_mm: 0.2
-  silk_ref_at_mm: [0.0, -2.35]
+  silk_ref_at_mm:
+  - 0.0
+  - -2.0
   pads:
-  - number: GND
-    x_mm: -0.95
-    y_mm: -0.9
-    w_mm: 0.6
-    h_mm: 0.35
-    shape: rect
-  - number: SDA
-    x_mm: -0.95
-    y_mm: 0.0
-    w_mm: 0.6
-    h_mm: 0.35
-    shape: rect
-  - number: SCL
-    x_mm: -0.95
-    y_mm: 0.9
-    w_mm: 0.6
-    h_mm: 0.35
-    shape: rect
-  - number: CSB
-    x_mm: 0.95
-    y_mm: -0.6
-    w_mm: 0.6
-    h_mm: 0.4
-    shape: rect
-  - number: SDO
-    x_mm: 0.95
-    y_mm: 0.0
-    w_mm: 0.6
-    h_mm: 0.4
-    shape: rect
-  - number: VDD
-    x_mm: 0.95
-    y_mm: 0.6
-    w_mm: 0.6
-    h_mm: 0.4
-    shape: rect
-  - number: VDDIO
-    x_mm: 0.0
-    y_mm: 1.35
-    w_mm: 0.4
+  - number: '1'
+    x_mm: -0.975
+    y_mm: -0.8
+    w_mm: 0.35
     h_mm: 0.5
     shape: rect
-  - number: NC8
-    x_mm: 0.0
-    y_mm: -1.35
-    w_mm: 0.4
+  - number: '2'
+    x_mm: -0.325
+    y_mm: -0.8
+    w_mm: 0.35
     h_mm: 0.5
     shape: rect
-    copper: false
+  - number: '3'
+    x_mm: 0.325
+    y_mm: -0.8
+    w_mm: 0.35
+    h_mm: 0.5
+    shape: rect
+  - number: '4'
+    x_mm: 0.975
+    y_mm: -0.8
+    w_mm: 0.35
+    h_mm: 0.5
+    shape: rect
+  - number: '5'
+    x_mm: 0.975
+    y_mm: 0.8
+    w_mm: 0.35
+    h_mm: 0.5
+    shape: rect
+  - number: '6'
+    x_mm: 0.325
+    y_mm: 0.8
+    w_mm: 0.35
+    h_mm: 0.5
+    shape: rect
+  - number: '7'
+    x_mm: -0.325
+    y_mm: 0.8
+    w_mm: 0.35
+    h_mm: 0.5
+    shape: rect
+  - number: '8'
+    x_mm: -0.975
+    y_mm: 0.8
+    w_mm: 0.35
+    h_mm: 0.5
+    shape: rect
 - ref: C_BMP280
   value: 100nF
   footprint: Capacitor_SMD:C_0603_1608Metric
   side: front
-  x_mm: 18.3
-  y_mm: 47.2
-  width_mm: 1.6
-  height_mm: 0.8
+  x_mm: 21.8
+  y_mm: 47.6
+  width_mm: 2.5
+  height_mm: 1.0
   courtyard_mm: 0.15
-  silk_ref_at_mm: [0.0, 1.15]
+  silk_ref_at_mm:
+  - 0.0
+  - 1.38
   pads:
   - number: '1'
-    x_mm: -0.8
+    x_mm: -0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
   - number: '2'
-    x_mm: 0.8
+    x_mm: 0.825
     y_mm: 0.0
-    w_mm: 0.9
-    h_mm: 0.8
+    w_mm: 0.8
+    h_mm: 0.95
     shape: roundrect
 - ref: H1
   value: M2 NPTH
@@ -3711,7 +3709,6 @@ components:
     shape: circle
     hole_mm: 2.2
     plated: false
-
 bom:
   columns:
   - Ref
@@ -3721,9 +3718,11 @@ bom:
   - Side
   - Notes
   notes:
-  - 1:1 fit-check is for mechanical envelope verification only; do not scale when printing.
+  - 1:1 fit-check is for mechanical envelope verification only; do not scale when
+    printing.
   - J2 pin order is silkscreened TX/RX/OUT/GND/5V.
-  - Front side is the single-side SMT assembly; J2 is the only through-hole/back-side part.
+  - Front side is the single-side SMT assembly; J2 is the only through-hole/back-side
+    part.
 firmware:
   platform: ESP32
   board: esp32-c3-devkitm-1

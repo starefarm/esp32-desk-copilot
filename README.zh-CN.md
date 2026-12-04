@@ -47,7 +47,7 @@
 
 ## 原理图预览
 
-完整图形化 A3 原理图由 [`generators/schematic_gen.py`](generators/schematic_gen.py) 直接从 SSOT 生成，符号完全自包含（KiCad 8 / KiCad 10 免外部库直接打开），通过严格 ERC（`0 violations`）与 **75 / 75 活跃引脚网表一致校验**。矢量版见 [`build/schematic.pdf`](build/schematic.pdf) / [`build/schematic.svg`](build/schematic.svg)。
+完整图形化 A3 原理图由 [`generators/schematic_gen.py`](generators/schematic_gen.py) 直接从 SSOT 生成，符号完全自包含（KiCad 8 / KiCad 10 免外部库直接打开），通过严格 ERC（`0 violations`）与 **103 / 103 活跃引脚网表一致校验**。矢量版见 [`build/schematic.pdf`](build/schematic.pdf) / [`build/schematic.svg`](build/schematic.svg)。
 
 ![Graphical Schematic](build/schematic.png)
 
@@ -70,18 +70,19 @@ flowchart LR
     EXT --> FAB["DFM Audit · Footprint Precision Gate<br/>Vendor BOM & CPL Export"]
 ```
 
-## 当前验证状态（v1.0）
+## 当前验证状态（Rev B / v1.1.0）
 
 | 验证门禁 | 结果 | 说明 |
 |---|---|---|
-| `pytest -v tests` | **46 / 46 PASS** | Schema、电气规则、六端零漂移、机械净空、ERC/网表、隐私脱敏、看板集成、板厂扩展测试 |
-| KiCad ERC (`--severity-all`) | **0 violations** | 完整图形化原理图，全部电气规则严格开启（`build/erc.rpt`） |
-| 原理图 ↔ SSOT ↔ PCB 网表 | **75 / 75 精确一致** | `kicad-cli sch export netlist` 逐引脚双向核对 |
-| KiCad DRC (`--severity-all`) | **0 violations / 0 unconnected** | 302 段走线 + 45 个过孔 + 双层 GND 铺铜，KiCad 8/10 兼容（`build/drc.rpt`） |
+| `pytest -v tests` | **46 / 46 PASS** | Schema、电气规则（含 J2 UART 交叉校验）、六端零漂移、机械净空、ERC/网表、隐私脱敏、看板集成、板厂扩展测试 |
+| KiCad ERC (`--severity-all`) | **0 violations** | 完整图形化 A3 原理图，官方 53 脚 ESP32-C3-MINI-1 / GCT USB4110 / AHT20 / BMP280 / AP2112K-3.3（`build/erc.rpt`） |
+| 原理图 ↔ SSOT ↔ PCB 网表 | **103 / 103 精确一致** | `kicad-cli sch export netlist` 覆盖全部 116 条 SSOT 焊盘连接逐引脚双向核对 |
+| KiCad DRC (`--severity-all`) | **0 violations / 0 unconnected** | 241 段走线 + 25 个过孔 + 双层 GND 铺铜，KiCad 8/10 兼容（`build/drc.rpt`） |
+| 板厂 DFM & 官方封装审计 | **`order_ready: true`（0 待审核）** | `generic_kicad` 与 `jlcpcb` 均通过全部 8 项 DFM 与官方封装精度门禁 |
 | `make check-drift` | **Clean** | `README.md` 与 `README.zh-CN.md` 自动生成引脚表与 BOM 与 SSOT 零漂移 |
-| GitHub Actions CI 语法 | **actionlint PASS** | Python 测试 + `kicad/kicad:8.0` 容器 ERC/DRC/Gerber/CPL 导出 |
+| GitHub Actions CI | **PASS（KiCad 8.0 + Python）** | Python 测试 + 官方 `kicad/kicad:8.0` 容器 ERC/DRC/Gerber/CPL 导出 |
 
-详细阶段记录见 [`docs/PHASE3_PROGRESS.md`](docs/PHASE3_PROGRESS.md) 与 [`docs/PHASE4_PROGRESS.md`](docs/PHASE4_PROGRESS.md)。
+详细记录见 [`docs/REVB_RELEASE.md`](docs/REVB_RELEASE.md) · [`docs/PHASE3_PROGRESS.md`](docs/PHASE3_PROGRESS.md) · [`docs/PHASE4_PROGRESS.md`](docs/PHASE4_PROGRESS.md)。
 
 ## 外置板厂扩展（Phase 4，按需启用）
 
@@ -98,7 +99,7 @@ make fab PROFILE=jlcpcb
 .venv/bin/python extensions/fab_profiles/exporter.py --profile /path/to/my_fab.yaml
 ```
 
-每次导出都会自动生成 `DFM_AUDIT.md` 与 `fab_manifest.json`：既检查目标板厂的工艺能力，又执行**官方封装精度门禁**——只要 SSOT 中仍存在原型抽象封装，`order_ready` 会明确标记为 `false` 并列出需核对器件，防止误下单。
+每次导出都会自动生成 `DFM_AUDIT.md` 与 `fab_manifest.json`：既检查目标板厂的工艺能力，又执行**官方封装精度门禁**——在 **Rev B** 中全部器件均已升级为厂商官方精密封装，门禁通过并标记为 **`order_ready: true`**。
 
 ## 硬件亮点与设计约束
 
@@ -110,7 +111,7 @@ make fab PROFILE=jlcpcb
 | 底部隔热岛 | `Y = 38.5..50.0 mm`，放置 AHT20 (`0x38`)、BMP280 (`0x77`) 及退耦电容，不做大面积铺铜 |
 | 背面毫米波雷达 | HLK-LD2410C 1×5P 2.54 mm 接口（`TX/RX/OUT/GND/5V`），16 × 22 mm 机械外框避开天线、安装孔螺母与隔热区 |
 | 安装孔 | 4 × M2 NPTH（钻孔 2.2 mm，螺母净空 4.0 mm），全部避开天线与隔热区 |
-| 电源与走线规则 | `5V_VBUS` / `3V3` 0.55 mm，`GND` 0.5 mm，信号 0.2~0.25 mm，过孔 0.6/0.3 mm，铜到边 0.25 mm |
+| 电源与走线规则 | `5V_VBUS` / `3V3` 0.50 mm（BMP280 细间距扇出 0.35 mm），`GND` 0.45 mm，信号 0.20 mm，最小间距 0.15 mm，过孔 0.6/0.3 mm，铜到边 0.25 mm |
 
 ## 快速开始
 
@@ -150,10 +151,10 @@ make all         # 完整回归：drift + build + test
 | Ref | Qty | Value | Footprint | Side |
 |---|---:|---|---|---|
 | U1 | 1 | ESP32-C3-MINI-1-N4 | `RF_Module:ESP32-C3-MINI-1` | front |
-| J1 | 1 | 16P USB Type-C side-entry | `Connector_USB:USB_C_Receptacle_USB2.0` | front |
+| J1 | 1 | 16P USB Type-C side-entry (GCT USB4110) | `Connector_USB:USB_C_Receptacle_GCT_USB4110` | front |
 | U2 | 1 | AP2112K-3.3 | `Package_TO_SOT_SMD:SOT-23-5` | front |
-| SW1 | 1 | RST | `Switch:SW_SPST_SKQG_WithStem` | front |
-| SW2 | 1 | BOOT | `Switch:SW_SPST_SKQG_WithStem` | front |
+| SW1 | 1 | RST | `Button_Switch_SMD:SW_SPST_B3U-1000P` | front |
+| SW2 | 1 | BOOT | `Button_Switch_SMD:SW_SPST_B3U-1000P` | front |
 | R_CC1 | 1 | 5.1k | `Resistor_SMD:R_0603_1608Metric` | front |
 | R_CC2 | 1 | 5.1k | `Resistor_SMD:R_0603_1608Metric` | front |
 | R_EN | 1 | 10k | `Resistor_SMD:R_0603_1608Metric` | front |
@@ -168,21 +169,19 @@ make all         # 完整回归：drift + build + test
 | TP_U0RX | 1 | GPIO20 U0RX | `TestPoint:TestPoint_Pad_D1.5mm` | front |
 | TP_U0TX | 1 | GPIO21 U0TX | `TestPoint:TestPoint_Pad_D1.5mm` | front |
 | J2 | 1 | HLK-LD2410C 1x5P 2.54mm | `Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical` | back |
-| U3 | 1 | AHT20 | `Sensor:Sensor_AHT20` | front |
+| U3 | 1 | AHT20 | `Sensor:ASAIR_AHT20_SMD-6_3.0x3.0mm` | front |
 | C_AHT20 | 1 | 100nF | `Capacitor_SMD:C_0603_1608Metric` | front |
-| U4 | 1 | BMP280 | `Sensor:Sensor_BMP280_LGA-8` | front |
+| U4 | 1 | BMP280 | `Package_LGA:Bosch_LGA-8_2x2.5mm_P0.65mm_ClockwisePinNumbering` | front |
 | C_BMP280 | 1 | 100nF | `Capacitor_SMD:C_0603_1608Metric` | front |
 <!-- AUTO-GEN:BOM:END -->
 
-## 打板前必读
+## 打板前检查清单
 
-**当前 v1.0 仓库聚焦于完整演示 Hardware-as-Code 架构、图形化原理图、ERC/DRC 门禁、零漂移测试与外置板厂扩展；核心 IC 仍为 SSOT 抽象焊盘。** 下单生产前，请先运行 `make fab PROFILE=<your_fab>` 查看 `DFM_AUDIT.md`，并在 KiCad 或目标板厂 EDA 中逐项替换为厂商官方精密封装：
+**Rev B（`v1.1.0`）已将 `spec/hardware.yaml` 中的全部器件升级为经核验的官方 KiCad / 数据手册精密封装**（`ESP32-C3-MINI-1-N4` 61 焊盘 LGA、全贴片 `GCT USB4110` 22 焊盘 Type-C、JEDEC `SOT-23-5`、Omron `B3U-1000P`、`ASAIR AHT20` SMD-6、Bosch `BMP280` LGA-8 及标准 0603/0805 阻容），`generic_kicad` 与 `jlcpcb` 审计均输出 **`order_ready: true`**。实际下单生产前仍建议完成以下常规人工复核：
 
-- **ESP32-C3-MINI-1-N4**：官方 53+9 LGA 焊盘坐标、天线边与屏蔽罩尺寸（13.2 × 16.6 mm）；
-- **16P USB Type-C**：实物连接器（如全贴片 16P Type-C 或 HRO TYPE-C-31-M-12）开口定位与背面雷达区净空复核；
-- **AP2112K-3.3**：JEDEC MO-178 标准 SOT-23-5 焊盘布局；
-- **AHT20**：SMD-6 3.0 × 3.0 mm 焊盘与中心距；
-- **BMP280**：Bosch LGA-8 2.0 × 2.5 mm P0.65 mm 焊盘、`CSB`/`SDO` 上拉与 `0x77` 地址。
+- 运行 `make fab PROFILE=<your_fab>` 核对 `DFM_AUDIT.md`、`BOM_*.csv` 与 `CPL_*.csv`；
+- 按 100% 比例打印 [`build/fit_check_1to1.pdf`](build/fit_check_1to1.pdf)（先用尺子量核 30 mm 标尺），确认外壳、安装孔与背面 HLK-LD2410C 净空；
+- 在板厂 Gerber 预览与 3D 贴片预览中复核元器件极性与方向（尤其是 `D1` LED 阴极方向、`U1` 1 脚圆点、`J1` USB-C 悬出位以及 `U2/U3/U4` 1 脚标识）。
 
 ## 参与贡献与许可证
 

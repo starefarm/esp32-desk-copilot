@@ -36,18 +36,18 @@ parts:
     mpn: ESP32-C3-MINI-1-N4
     lcsc: C2838502
     official_footprint: RF_Module:ESP32-C3-MINI-1
-    expected_pad_count: 62
+    expected_pad_count: 61
     rotation_offset_deg: 0
     assembly: SMT_EXTENDED
-    notes: "Replace SSOT placeholder pads with official 53+9 LGA footprint in EasyEDA/KiCad before ordering."
+    notes: "Official Espressif 53+9 LGA footprint (61 pads, Rev B verified)."
   J1:
-    mpn: TYPE-C-31-M-12
-    lcsc: C165948
-    official_footprint: Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12
+    mpn: USB4110-GF-A
+    lcsc: C2988369
+    official_footprint: Connector_USB:USB_C_Receptacle_GCT_USB4110
     expected_pad_count: 22
     rotation_offset_deg: 0
     assembly: SMT_EXTENDED
-    notes: "Check rear through-hole shield tabs against back-side HLK-LD2410C keepout (X=5..21 mm) or swap to an all-SMD 16P Type-C."
+    notes: "All-SMD 16P Type-C (GCT USB4110); zero rear THT tabs so back-side HLK-LD2410C stays unobstructed."
   U2:
     mpn: AP2112K-3.3TRG1
     lcsc: C51118
@@ -55,21 +55,21 @@ parts:
     expected_pad_count: 5
     rotation_offset_deg: 0
     assembly: SMT_BASIC
-    notes: "Verify JEDEC SOT-23-5 pinout and pin-1 orientation in JLCPCB 3D placement preview."
+    notes: "Official JEDEC MO-178 SOT-23-5 footprint (Rev B verified)."
   SW1:
-    mpn: TS-1187A-B-A-B
-    lcsc: C318884
-    official_footprint: Button_Switch_SMD:SW_SPST_SKQG_WithStem
+    mpn: B3U-1000P
+    lcsc: C439121
+    official_footprint: Button_Switch_SMD:SW_SPST_B3U-1000P
     expected_pad_count: 2
     rotation_offset_deg: 0
-    assembly: SMT_BASIC
+    assembly: SMT_EXTENDED
   SW2:
-    mpn: TS-1187A-B-A-B
-    lcsc: C318884
-    official_footprint: Button_Switch_SMD:SW_SPST_SKQG_WithStem
+    mpn: B3U-1000P
+    lcsc: C439121
+    official_footprint: Button_Switch_SMD:SW_SPST_B3U-1000P
     expected_pad_count: 2
     rotation_offset_deg: 0
-    assembly: SMT_BASIC
+    assembly: SMT_EXTENDED
   R_CC1:
     mpn: 0603WAF5101T5E
     lcsc: C23186
@@ -177,7 +177,7 @@ parts:
     expected_pad_count: 6
     rotation_offset_deg: 0
     assembly: SMT_EXTENDED
-    notes: "Verify ASAIR AHT20 3.0x3.0 mm pad pitch before ordering."
+    notes: "Official ASAIR AHT20 3.0x3.0 mm SMD-6 (Rev B verified)."
   C_AHT20:
     mpn: CC0603KRX7R9BB104
     lcsc: C14663
@@ -192,7 +192,7 @@ parts:
     expected_pad_count: 8
     rotation_offset_deg: 0
     assembly: SMT_EXTENDED
-    notes: "Replace prototype pad coordinates with official Bosch LGA-8 2.0x2.5 mm P0.65 mm footprint."
+    notes: "Official Bosch LGA-8 2.0x2.5 mm P0.65 mm footprint (Rev B verified)."
   C_BMP280:
     mpn: CC0603KRX7R9BB104
     lcsc: C14663

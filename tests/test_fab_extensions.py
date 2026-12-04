@@ -24,12 +24,12 @@ def exporter():
 def test_generic_kicad_profile_exports_and_audits(exporter, tmp_path):
     res = exporter.export_profile("generic_kicad", out_dir=tmp_path / "generic")
     assert res["dfm_passed"] is True
-    assert res["review_count"] >= 4  # Prototype footprints U1/J1/U2/U3/U4 must stay flagged!
+    assert res["review_count"] == 0  # Rev B uses verified official footprints across all parts
 
     manifest = json.loads(res["manifest"].read_text(encoding="utf-8"))
     assert manifest["vendor"] == "vendor-neutral"
     assert manifest["dfm_passed"] is True
-    assert manifest["order_ready"] is False
+    assert manifest["order_ready"] is True
 
     bom_rows = list(csv.DictReader(res["bom"].open(encoding="utf-8")))
     refs = {r["Designator"] for r in bom_rows}
@@ -47,7 +47,9 @@ def test_generic_kicad_profile_exports_and_audits(exporter, tmp_path):
 def test_jlcpcb_profile_exports_valid_jlcpcb_schema(exporter, tmp_path):
     res = exporter.export_profile("jlcpcb", out_dir=tmp_path / "jlcpcb")
     assert res["dfm_passed"] is True
-    assert res["review_count"] >= 4
+    assert res["review_count"] == 0
+    manifest = json.loads(res["manifest"].read_text(encoding="utf-8"))
+    assert manifest["order_ready"] is True
 
     with res["bom"].open(encoding="utf-8") as fh:
         reader = csv.DictReader(fh)

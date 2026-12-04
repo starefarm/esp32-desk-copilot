@@ -418,7 +418,7 @@
                   },
                   "width": {
                     "type": "number",
-                    "minimum": 0.2
+                    "minimum": 0.15
                   },
                   "x1": {
                     "type": "number"
@@ -585,6 +585,12 @@
               "properties": {
                 "number": {
                   "type": "string"
+                },
+                "kicad_pad_number": {
+                  "type": "string"
+                },
+                "rotation_deg": {
+                  "type": "number"
                 },
                 "x_mm": {
                   "type": "number"

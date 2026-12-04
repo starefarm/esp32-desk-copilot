@@ -76,6 +76,29 @@ def connection_map(spec: dict[str, Any]) -> dict[tuple[str, str], str]:
     return {(c["component"], str(c["pin"])): c["net"] for c in spec["electrical"]["connections"]}
 
 
+def kicad_pad_number(pad: dict[str, Any]) -> str:
+    """Return the pad number emitted to KiCad PCB/schematic (supports multi-pad thermal/shield pins)."""
+    return str(pad["kicad_pad_number"]) if "kicad_pad_number" in pad else str(pad["number"])
+
+
+def kicad_connection_map(spec: dict[str, Any]) -> dict[tuple[str, str], str]:
+    """Map (ref, kicad_pad_number) -> net, collapsing multi-pad thermal/shield pins onto one schematic pin."""
+    conns = connection_map(spec)
+    out: dict[tuple[str, str], str] = {}
+    for comp in components(spec):
+        ref = comp["ref"]
+        for pad in comp["pads"]:
+            net = conns.get((ref, str(pad["number"])))
+            knum = kicad_pad_number(pad)
+            if net is None or knum == "":
+                continue
+            prev = out.get((ref, knum))
+            if prev is not None and prev != net:
+                raise ValueError(f"{ref} KiCad pad {knum!r} maps to conflicting nets {prev} vs {net}")
+            out[(ref, knum)] = net
+    return out
+
+
 def pin_connections(spec: dict[str, Any]) -> list[dict[str, str]]:
     return [
         {"component": c["component"], "pin": str(c["pin"]), "net": c["net"]}
@@ -358,18 +381,23 @@ def pcb_summary(path: Path) -> dict[str, Any]:
         for pad in children(fp, "pad"):
             if len(pad) < 4:
                 continue
-            px, py, _ = get_at(pad)
+            px, py, pangle = get_at(pad)
+            dx, dy = rotated_point(px, py, angle)
             psize = child(pad, "size")
+            pw = float(psize[1]) if psize and len(psize) > 2 else 0.0
+            ph = float(psize[2]) if psize and len(psize) > 2 else 0.0
+            if abs(pangle) % 180 == 90:
+                pw, ph = ph, pw
             drill = child(pad, "drill")
             plated = str(pad[2]) != "np_thru_hole"
             if drill and len(drill) > 1 and str(drill[1]) == "no":
                 plated = False
             pads.append({
                 "number": str(pad[1]),
-                "x": x + px,
-                "y": y + py,
-                "w": float(psize[1]) if psize and len(psize) > 2 else 0.0,
-                "h": float(psize[2]) if psize and len(psize) > 2 else 0.0,
+                "x": x + dx,
+                "y": y + dy,
+                "w": pw,
+                "h": ph,
                 "net": get_net(pad),
                 "layers": get_layers(pad),
                 "plated": plated,

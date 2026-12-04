@@ -148,8 +148,21 @@ def test_dashboard_calibration_and_error_handling(dashboard_app):
     saved = json.loads(cfg_path.read_text(encoding="utf-8"))
     assert saved["mode"] == "manual"
 
-    # Malformed ingest and unknown route rejected cleanly
+    # Malformed ingest, non-finite numbers, oversized payloads, and unknown routes rejected cleanly
     code, bad = _dispatch(mod, "POST", "/api/ingest", {"temp": "not-a-number"})
     assert code == 400 and "error" in bad
+    code, bad_nan = _dispatch(mod, "POST", "/api/ingest", {"temp": float("nan"), "humi": 50.0, "pres": 1000.0})
+    assert code == 400 and "error" in bad_nan
+    code, bad_inf = _dispatch(mod, "POST", "/api/ingest", {"temp": 25.0, "humi": 50.0, "pres": 1000.0, "distance_cm": float("inf")})
+    assert code == 400 and "error" in bad_inf
+    code, bad_cal = _dispatch(mod, "POST", "/api/calibrate", {"pad": "x" * 5000})
+    assert code == 400 and "error" in bad_cal
+    code, bad_loc = _dispatch(mod, "POST", "/api/location", {"pad": "x" * 5000})
+    assert code == 400 and "error" in bad_loc
     code, not_found = _dispatch(mod, "POST", "/api/unknown", {})
     assert code == 404
+
+    # Frontend guards against null lat/lon and renders radar presence badge
+    _, html = _dispatch(mod, "GET", "/")
+    assert "radarBadge" in html
+    assert "hasCoord" in html

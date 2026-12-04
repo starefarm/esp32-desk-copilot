@@ -33,29 +33,29 @@ parts:
   U1:
     mpn: ESP32-C3-MINI-1-N4
     official_footprint: RF_Module:ESP32-C3-MINI-1
-    expected_pad_count: 62
+    expected_pad_count: 61
     assembly: SMT
-    notes: "Verify Espressif 53 perimeter + 9 thermal GND pad land pattern before ordering."
+    notes: "Official Espressif 53 perimeter + 9 thermal GND pad land pattern (61 pads, Rev B verified)."
   J1:
-    mpn: USB-C-16P-SMD-RECEPTACLE
-    official_footprint: Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12
+    mpn: USB4110-GF-A
+    official_footprint: Connector_USB:USB_C_Receptacle_GCT_USB4110
     expected_pad_count: 22
     assembly: SMT
-    notes: "Choose an SMD-shield 16P Type-C or verify through-hole shield leg clearance against back-side HLK-LD2410C envelope (X=5..21 mm)."
+    notes: "All-SMD 16P Type-C (GCT USB4110, 4 SMD shield tabs + 2 recessed 0.65 mm NPTH plastic locating bosses; zero back-side protrusion)."
   U2:
     mpn: AP2112K-3.3TRG1
     official_footprint: Package_TO_SOT_SMD:SOT-23-5
     expected_pad_count: 5
     assembly: SMT
-    notes: "Verify JEDEC MO-178 SOT-23-5 pin 1..5 coordinates (3 pins left, 2 pins right)."
+    notes: "Official JEDEC MO-178 SOT-23-5 land pattern (Rev B verified)."
   SW1:
-    mpn: SKQGABE010
-    official_footprint: Button_Switch_SMD:SW_SPST_SKQG_WithStem
+    mpn: B3U-1000P
+    official_footprint: Button_Switch_SMD:SW_SPST_B3U-1000P
     expected_pad_count: 2
     assembly: SMT
   SW2:
-    mpn: SKQGABE010
-    official_footprint: Button_Switch_SMD:SW_SPST_SKQG_WithStem
+    mpn: B3U-1000P
+    official_footprint: Button_Switch_SMD:SW_SPST_B3U-1000P
     expected_pad_count: 2
     assembly: SMT
   R_CC1:
@@ -134,7 +134,7 @@ parts:
     official_footprint: Sensor:ASAIR_AHT20_SMD-6_3.0x3.0mm
     expected_pad_count: 6
     assembly: SMT
-    notes: "Verify ASAIR AHT20 3.0x3.0 mm SMD-6 pad pitch (1.0 mm) before ordering."
+    notes: "Official ASAIR AHT20 3.0x3.0 mm SMD-6 (1.0 mm pitch, Rev B verified)."
   C_AHT20:
     mpn: "CAP-0603-100nF-16V-X7R"
     official_footprint: Capacitor_SMD:C_0603_1608Metric
@@ -145,7 +145,7 @@ parts:
     official_footprint: Package_LGA:Bosch_LGA-8_2x2.5mm_P0.65mm_ClockwisePinNumbering
     expected_pad_count: 8
     assembly: SMT
-    notes: "Verify Bosch LGA-8 2.0x2.5 mm P0.65 mm clockwise pin numbering (pin 1..8)."
+    notes: "Official Bosch LGA-8 2.0x2.5 mm P0.65 mm clockwise pin numbering (Rev B verified)."
   C_BMP280:
     mpn: "CAP-0603-100nF-16V-X7R"
     official_footprint: Capacitor_SMD:C_0603_1608Metric

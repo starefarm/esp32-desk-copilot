@@ -17,9 +17,9 @@ from generators.common import (
     child,
     children,
     components,
-    connection_map,
     find_kicad_cli,
     get_property,
+    kicad_connection_map,
     load_spec,
     parse_sexpr,
     pcb_summary,
@@ -108,9 +108,10 @@ def test_schematic_netlist_matches_ssot_and_pcb_zero_drift(spec, tmp_path):
             else:
                 sch_conns[(ref, pin)] = net_name
 
-    # 1. Schematic <-> SSOT exact match on all active nets
-    ssot_active = {k: v for k, v in connection_map(spec).items() if not v.startswith("NC_")}
-    ssot_nc = {k for k, v in connection_map(spec).items() if v.startswith("NC_")}
+    # 1. Schematic <-> SSOT exact match on all active nets (collapsing multi-pad thermal/shield pins)
+    kconns = kicad_connection_map(spec)
+    ssot_active = {k: v for k, v in kconns.items() if not v.startswith("NC_")}
+    ssot_nc = {k for k, v in kconns.items() if v.startswith("NC_")}
     assert sch_conns == ssot_active, (
         f"Schematic vs SSOT netlist drift: {set(sch_conns.items()) ^ set(ssot_active.items())}"
     )

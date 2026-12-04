@@ -106,7 +106,7 @@
         <div class="sub">AHT20 · BMP280 · ESP32 实时遥测</div>
       </div>
     </div>
-    <div class="status"><span id="led" class="led"></span><span id="statusText">连接中…</span></div>
+    <div class="status"><span id="led" class="led"></span><span id="statusText">连接中…</span><span id="radarBadge" style="margin-left:8px;opacity:.85"></span></div>
   </header>
 
   <section class="grid">
@@ -259,7 +259,20 @@
       hi.value = Number(d.humi_offset).toFixed(1);
     }
     var cn = document.getElementById("cityNow");
-    if (cn && d.city) cn.textContent = d.city + " (" + Number(d.lat).toFixed(2) + ", " + Number(d.lon).toFixed(2) + ")";
+    if (cn && d.city) {
+      var hasCoord = d.lat !== null && d.lat !== undefined && d.lon !== null && d.lon !== undefined && isFinite(d.lat) && isFinite(d.lon);
+      cn.textContent = hasCoord ? (d.city + " (" + Number(d.lat).toFixed(2) + ", " + Number(d.lon).toFixed(2) + ")") : d.city;
+    }
+    var rb = document.getElementById("radarBadge");
+    if (rb) {
+      if (d.presence === null || d.presence === undefined) {
+        rb.textContent = "";
+      } else {
+        var dist = (d.distance_cm !== null && d.distance_cm !== undefined && isFinite(d.distance_cm))
+          ? (" " + Number(d.distance_cm).toFixed(0) + " cm") : "";
+        rb.textContent = d.presence ? ("· 在席" + dist) : "· 无人";
+      }
+    }
     var modeBtns = document.querySelectorAll(".modebtn");
     Array.prototype.forEach.call(modeBtns, function(b){
       b.classList.toggle("on", b.dataset.mode === (d.mode || "auto"));

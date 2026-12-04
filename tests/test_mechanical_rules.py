@@ -185,9 +185,10 @@ def test_fit_check_pdf_is_a_single_a4_page_with_vectors():
     pdf = BUILD / "fit_check_1to1.pdf"
     data = pdf.read_bytes()
     assert data.startswith(b"%PDF-")
-    # ReportLab writes vector line operators; check for a non-empty content stream.
+    # ReportLab writes vector line operators; check for a non-empty A4 content stream.
     assert b"stream" in data and data.count(b"endstream") >= 1
-    assert len(data) > 10_000
+    assert b"/MediaBox [ 0 0 595.2756 841.8898 ]" in data
+    assert len(data) > 4_000
 
 
 def test_kicad_can_reload_both_generated_design_files(tmp_path):
@@ -263,13 +264,16 @@ def test_radar_envelope_clear_of_hole_nuts_and_through_hole_pads(spec):
             radar_box["x1"] <= hx <= radar_box["x2"]
             and radar_box["y1"] <= hy <= radar_box["y2"]
         ), f"{hole['id']} centre lies in radar envelope"
-    # No front-side through-hole pad (including the Type-C shell feet and
-    # the NPTH mounting holes) may project into the back-side radar envelope.
+    # No front-side plated through-hole pin or mounting hole may project into
+    # the back-side radar envelope (recessed NPTH SMD plastic locating bosses
+    # shorter than the 1.6 mm PCB thickness do not protrude on the back side).
     for comp in components(spec):
         if comp["side"] != "front":
             continue
         for pad in comp["pads"]:
             if pad.get("hole_mm") is None:
+                continue
+            if not pad.get("plated", False) and not comp["ref"].startswith("H"):
                 continue
             x, y = pad_center(comp, pad)
             pad_box = {

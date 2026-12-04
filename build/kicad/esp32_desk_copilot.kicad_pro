@@ -31,8 +31,9 @@
       },
       "rules": {
         "min_copper_edge_clearance": 0.25,
-        "min_clearance": 0.2,
-        "min_track_width": 0.2,
+        "min_clearance": 0.15,
+        "min_hole_clearance": 0.18,
+        "min_track_width": 0.15,
         "min_via_diameter": 0.6,
         "min_via_drill": 0.3
       }
@@ -51,7 +52,7 @@
     "classes": [
       {
         "name": "Default",
-        "clearance": 0.2,
+        "clearance": 0.15,
         "track_width": 0.2,
         "via_diameter": 0.6,
         "via_drill": 0.3,
@@ -60,16 +61,7 @@
       },
       {
         "name": "Power",
-        "clearance": 0.25,
-        "track_width": 0.55,
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
-        "wire_width": 6,
-        "bus_width": 12
-      },
-      {
-        "name": "Ground",
-        "clearance": 0.25,
+        "clearance": 0.18,
         "track_width": 0.5,
         "via_diameter": 0.6,
         "via_drill": 0.3,
@@ -77,9 +69,18 @@
         "bus_width": 12
       },
       {
+        "name": "Ground",
+        "clearance": 0.18,
+        "track_width": 0.45,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6,
+        "bus_width": 12
+      },
+      {
         "name": "USB",
-        "clearance": 0.2,
-        "track_width": 0.25,
+        "clearance": 0.15,
+        "track_width": 0.2,
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "wire_width": 6,

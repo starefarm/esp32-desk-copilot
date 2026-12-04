@@ -76,14 +76,6 @@ sensor:
       id: bmp280_pressure
       accuracy_decimals: 1
       update_interval: 30s
-  - platform: template
-    name: "Desk Presence Distance"
-    id: radar_distance
-    unit_of_measurement: cm
-    accuracy_decimals: 1
-    update_interval: 1s
-    lambda: |-
-      return id(radar).distance;
   - platform: ld2410
     moving_distance:
       name: "Radar Moving Distance"
@@ -91,12 +83,11 @@ sensor:
       name: "Radar Still Distance"
     detection_distance:
       name: "Radar Detection Distance"
+      id: radar_distance
     moving_energy:
       name: "Radar Moving Energy"
     still_energy:
       name: "Radar Still Energy"
-    distance:
-      name: "Radar Distance"
 
 
 # HLK-LD2410C: J2 TX/RX/OUT/GND/5V. OUT is GPIO10.
@@ -132,7 +123,12 @@ binary_sensor:
     internal: true
 
   - platform: gpio
-    pin: ${pin_boot}
+    pin:
+      number: ${pin_boot}
+      mode:
+        input: true
+        pullup: true
+      inverted: true
     name: "BOOT Button"
     internal: true
 
@@ -149,7 +145,7 @@ text_sensor:
   - platform: template
     name: "Firmware Build"
     lambda: |-
-      return {"esp32_desk_copilot A"};
+      return {"esp32_desk_copilot B"};
     update_interval: never
 
 # Test pads on the front side. These pins remain reserved for U0RX/U0TX.

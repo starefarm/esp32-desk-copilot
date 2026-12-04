@@ -47,7 +47,7 @@ Open-source hardware projects routinely suffer from four structural failure mode
 
 ## Graphical Schematic
 
-The A3 multi-block schematic is generated directly from the SSOT by [`generators/schematic_gen.py`](generators/schematic_gen.py) with self-contained embedded `lib_symbols` (opens cleanly in KiCad 8 and KiCad 10 with zero external library dependencies), passing strict ERC (**0 violations**) and **75 / 75 active pin netlist equivalence** against both the SSOT and PCB. Vector exports: [`build/schematic.pdf`](build/schematic.pdf) · [`build/schematic.svg`](build/schematic.svg).
+The A3 multi-block schematic is generated directly from the SSOT by [`generators/schematic_gen.py`](generators/schematic_gen.py) with self-contained embedded `lib_symbols` (opens cleanly in KiCad 8 and KiCad 10 with zero external library dependencies), passing strict ERC (**0 violations**) and **103 / 103 active pin netlist equivalence** against both the SSOT and PCB. Vector exports: [`build/schematic.pdf`](build/schematic.pdf) · [`build/schematic.svg`](build/schematic.svg).
 
 ![Graphical Schematic](build/schematic.png)
 
@@ -70,18 +70,19 @@ flowchart LR
     EXT --> FAB["DFM Audit · Footprint Precision Gate<br/>Vendor BOM & CPL Export"]
 ```
 
-## Verification Status (v1.0)
+## Verification Status (Rev B / v1.1.0)
 
 | Gate | Status | Details |
 |---|---|---|
-| `pytest -v tests` | **46 / 46 PASS** | Schema, electrical rules, 6-way zero-drift, mechanical/RF/thermal keepouts, ERC/netlist, privacy hygiene, dashboard integration, fab extensions |
-| KiCad ERC (`--severity-all`) | **0 violations** | Full graphical A3 schematic with all electrical rules strictly enforced (`build/erc.rpt`) |
-| Schematic ↔ SSOT ↔ PCB Netlist | **75 / 75 exact match** | Verified pin-for-pin via `kicad-cli sch export netlist` |
-| KiCad DRC (`--severity-all`) | **0 violations / 0 unconnected** | 302 routed copper segments + 45 vias + dual-layer GND pours, KiCad 8 & 10 compatible (`build/drc.rpt`) |
+| `pytest -v tests` | **46 / 46 PASS** | Schema, electrical rules (incl. crossed J2 UART), 6-way zero-drift, mechanical/RF/thermal keepouts, ERC/netlist, privacy hygiene, dashboard integration, fab extensions |
+| KiCad ERC (`--severity-all`) | **0 violations** | Full graphical A3 schematic with official 53-pin ESP32-C3-MINI-1, GCT USB4110, AHT20, BMP280, AP2112K-3.3 (`build/erc.rpt`) |
+| Schematic ↔ SSOT ↔ PCB Netlist | **103 / 103 exact match** | Verified pin-for-pin via `kicad-cli sch export netlist` across 116 SSOT pad connections |
+| KiCad DRC (`--severity-all`) | **0 violations / 0 unconnected** | 241 routed copper segments + 25 vias + dual-layer GND pours, KiCad 8 & 10 compatible (`build/drc.rpt`) |
+| Fab DFM & Footprint Audit | **`order_ready: true` (0 reviews)** | Both `generic_kicad` and `jlcpcb` profiles pass all 8 DFM checks + official footprint verification |
 | `make check-drift` | **Clean** | Auto-generated Pinout & BOM tables in both `README.md` and `README.zh-CN.md` stay synced with SSOT |
-| GitHub Actions CI | **actionlint PASS** | Python verification job + official `kicad/kicad:8.0` container job (ERC, zone fill, DRC, Gerbers, CPL, schematic PDF/SVG) |
+| GitHub Actions CI | **PASS (KiCad 8.0 + Python)** | Python verification job + official `kicad/kicad:8.0` container job (ERC, zone fill, DRC, Gerbers, CPL, schematic PDF/SVG) |
 
-Detailed phase logs: [`docs/PHASE3_PROGRESS.md`](docs/PHASE3_PROGRESS.md) · [`docs/PHASE4_PROGRESS.md`](docs/PHASE4_PROGRESS.md).
+Detailed logs: [`docs/REVB_RELEASE.md`](docs/REVB_RELEASE.md) · [`docs/PHASE3_PROGRESS.md`](docs/PHASE3_PROGRESS.md) · [`docs/PHASE4_PROGRESS.md`](docs/PHASE4_PROGRESS.md).
 
 ## Pluggable Fabrication Extensions (Optional)
 
@@ -98,7 +99,7 @@ make fab PROFILE=jlcpcb
 .venv/bin/python extensions/fab_profiles/exporter.py --profile /path/to/custom_fab.yaml
 ```
 
-Every run writes a `DFM_AUDIT.md` and `fab_manifest.json` checking both 2-layer DFM capability limits and **official footprint precision** — flagging `order_ready: false` whenever prototype placeholder pads remain so nothing is accidentally sent to fab.
+Every run writes a `DFM_AUDIT.md` and `fab_manifest.json` checking both 2-layer DFM capability limits and **official footprint precision** — in **Rev B**, all components use verified datasheet land patterns and pass with **`order_ready: true`**.
 
 ## Hardware Specifications & Constraints
 
@@ -110,7 +111,7 @@ Every run writes a `DFM_AUDIT.md` and `fab_manifest.json` checking both 2-layer 
 | Thermal sensor island | `Y = 38.5..50.0 mm` housing AHT20 (`0x38`), BMP280 (`0x77`), and decoupling caps (no large copper pours) |
 | Back-side mmWave radar | HLK-LD2410C 1×5P 2.54 mm header (`TX / RX / OUT / GND / 5V`), 16 × 22 mm envelope clear of RF band, M2 nuts, and front THT pins |
 | Mounting holes | 4 × M2 NPTH (2.2 mm drill, 4.0 mm nut clearance), all clear of RF and thermal zones |
-| Trace & via rules | `5V_VBUS` / `3V3`: 0.55 mm; `GND`: 0.50 mm; signals: 0.20–0.25 mm; vias: 0.6 / 0.3 mm; copper-to-edge: 0.25 mm |
+| Trace & via rules | `5V_VBUS` / `3V3`: 0.50 mm (0.35 mm fine-pitch BMP280 fanout); `GND`: 0.45 mm; signals: 0.20 mm; min clearance: 0.15 mm; vias: 0.6 / 0.3 mm; copper-to-edge: 0.25 mm |
 
 ## Repository Layout
 
@@ -184,10 +185,10 @@ See [`dashboard/README.md`](dashboard/README.md) for HTTP API endpoints (includi
 | Ref | Qty | Value | Footprint | Side |
 |---|---:|---|---|---|
 | U1 | 1 | ESP32-C3-MINI-1-N4 | `RF_Module:ESP32-C3-MINI-1` | front |
-| J1 | 1 | 16P USB Type-C side-entry | `Connector_USB:USB_C_Receptacle_USB2.0` | front |
+| J1 | 1 | 16P USB Type-C side-entry (GCT USB4110) | `Connector_USB:USB_C_Receptacle_GCT_USB4110` | front |
 | U2 | 1 | AP2112K-3.3 | `Package_TO_SOT_SMD:SOT-23-5` | front |
-| SW1 | 1 | RST | `Switch:SW_SPST_SKQG_WithStem` | front |
-| SW2 | 1 | BOOT | `Switch:SW_SPST_SKQG_WithStem` | front |
+| SW1 | 1 | RST | `Button_Switch_SMD:SW_SPST_B3U-1000P` | front |
+| SW2 | 1 | BOOT | `Button_Switch_SMD:SW_SPST_B3U-1000P` | front |
 | R_CC1 | 1 | 5.1k | `Resistor_SMD:R_0603_1608Metric` | front |
 | R_CC2 | 1 | 5.1k | `Resistor_SMD:R_0603_1608Metric` | front |
 | R_EN | 1 | 10k | `Resistor_SMD:R_0603_1608Metric` | front |
@@ -202,21 +203,19 @@ See [`dashboard/README.md`](dashboard/README.md) for HTTP API endpoints (includi
 | TP_U0RX | 1 | GPIO20 U0RX | `TestPoint:TestPoint_Pad_D1.5mm` | front |
 | TP_U0TX | 1 | GPIO21 U0TX | `TestPoint:TestPoint_Pad_D1.5mm` | front |
 | J2 | 1 | HLK-LD2410C 1x5P 2.54mm | `Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical` | back |
-| U3 | 1 | AHT20 | `Sensor:Sensor_AHT20` | front |
+| U3 | 1 | AHT20 | `Sensor:ASAIR_AHT20_SMD-6_3.0x3.0mm` | front |
 | C_AHT20 | 1 | 100nF | `Capacitor_SMD:C_0603_1608Metric` | front |
-| U4 | 1 | BMP280 | `Sensor:Sensor_BMP280_LGA-8` | front |
+| U4 | 1 | BMP280 | `Package_LGA:Bosch_LGA-8_2x2.5mm_P0.65mm_ClockwisePinNumbering` | front |
 | C_BMP280 | 1 | 100nF | `Capacitor_SMD:C_0603_1608Metric` | front |
 <!-- AUTO-GEN:BOM:END -->
 
-## Before Ordering PCBs (Read First)
+## Before Ordering PCBs (Pre-Flight Checklist)
 
-**This v1.0 release demonstrates the complete Hardware-as-Code pipeline, graphical schematic, strict ERC/DRC gates, zero-drift testing, and pluggable fab extensions; key IC footprints in `spec/hardware.yaml` are still prototype pad abstractions.** Before sending files to a PCB manufacturer, run `make fab PROFILE=<your_fab>` and review `DFM_AUDIT.md`, then replace and verify official datasheet land patterns for:
+**Rev B (`v1.1.0`) upgrades every footprint in `spec/hardware.yaml` to verified official KiCad / manufacturer datasheet land patterns** (`ESP32-C3-MINI-1-N4` 61-pad LGA, all-SMD `GCT USB4110` 22-pad Type-C, JEDEC `SOT-23-5`, Omron `B3U-1000P`, `ASAIR AHT20` SMD-6, Bosch `BMP280` LGA-8, and official 0603/0805 passives) and passes both `generic_kicad` and `jlcpcb` fabrication audits with **`order_ready: true`**. Before placing a real fab/PCBA order, still perform standard manufacturing sign-off:
 
-- **ESP32-C3-MINI-1-N4**: official 53+9 LGA pad coordinates, antenna edge, and shield dimensions (`13.2 × 16.6 mm`).
-- **16P USB Type-C**: exact receptacle footprint (prefer all-SMD shield or verify through-hole tab clearance against the back-side radar keepout).
-- **AP2112K-3.3**: JEDEC MO-178 `SOT-23-5` land pattern.
-- **AHT20**: ASAIR `3.0 × 3.0 mm` SMD-6 pad pitch.
-- **BMP280**: Bosch `LGA-8 2.0 × 2.5 mm P0.65 mm` land pattern (`CSB`/`SDO` tied to `3V3` for `0x77`).
+- Run `make fab PROFILE=<your_fab>` and review `DFM_AUDIT.md`, `BOM_*.csv`, and `CPL_*.csv`.
+- Print [`build/fit_check_1to1.pdf`](build/fit_check_1to1.pdf) at 100% scale (verify the 30 mm ruler) to confirm enclosure, mounting-hole, and back-side HLK-LD2410C clearance.
+- Inspect component rotations (especially `D1` LED cathode polarity, `U1` pin-1 mark, `J1` USB-C overhang, and `U2`/`U3`/`U4` pin-1 dots) in your fab house's Gerber + 3D PCBA previewer before checkout.
 
 ## Contributing & License
 

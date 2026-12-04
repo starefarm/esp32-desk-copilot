@@ -26,6 +26,8 @@ from common import (
     components,
     connection_map,
     find_kicad_cli,
+    kicad_connection_map,
+    kicad_pad_number,
     load_spec,
     q,
     run_kicad_cli,
@@ -103,18 +105,23 @@ def _pin(
     length: float,
     name: str,
     number: str,
+    *,
+    hide: bool = False,
 ) -> SNode:
-    # KiCad 8 (20231120) controls pin name/number visibility at the symbol level
-    # via (pin_numbers hide) / (pin_names ... hide), not inside pin effects.
-    return SNode([
+    # KiCad 8 (20231120) uses bare `hide` on hidden stacked pins and controls
+    # pin name/number visibility at the symbol level, not inside pin effects.
+    node = SNode([
         "pin",
         etype,
         "line",
         SNode(["at", round(x, 2), round(y, 2), angle]),
         SNode(["length", round(length, 2)]),
-        SNode(["name", q(name), _effects(1.1)]),
-        SNode(["number", q(number), _effects(1.0)]),
     ])
+    if hide:
+        node.append("hide")
+    node.append(SNode(["name", q(name), _effects(1.1)]))
+    node.append(SNode(["number", q(number), _effects(1.0)]))
+    return node
 
 
 # ---------------------------------------------------------------------------
@@ -255,7 +262,7 @@ def _sym_capacitor() -> SNode:
 
 
 def _sym_led() -> SNode:
-    """Horizontal LED symbol: A on left (-3.81, 0), K on right (+3.81, 0)."""
+    """Horizontal LED symbol: A (pin 2) on left (-3.81, 0), K (pin 1) on right (+3.81, 0)."""
     sym = SNode([
         "symbol", q("DC:LED_H"),
         SNode(["pin_names", SNode(["offset", 0.5]), "hide"]),
@@ -277,8 +284,8 @@ def _sym_led() -> SNode:
     g0.append(SNode(["polyline", SNode(["pts", SNode(["xy", 0.64, 1.52]), SNode(["xy", 1.65, 2.54])]), _stroke(0.18), _fill("none")]))
     sym.append(g0)
     g1 = SNode(["symbol", q("LED_H_1_1")])
-    g1.append(_pin("passive", -3.81, 0, 0, 2.54, "A", "A"))
-    g1.append(_pin("passive", 3.81, 0, 180, 2.54, "K", "K"))
+    g1.append(_pin("passive", -3.81, 0, 0, 2.54, "A", "2"))
+    g1.append(_pin("passive", 3.81, 0, 180, 2.54, "K", "1"))
     sym.append(g1)
     return sym
 
@@ -362,10 +369,11 @@ def _sym_box(
     left_pins: list[tuple[str, str, str, float]],   # (number, label, etype, y_sym)
     right_pins: list[tuple[str, str, str, float]],  # (number, label, etype, y_sym)
     *,
+    bottom_pins: list[tuple[str, str, str, float]] | None = None,  # (number, label, etype, x_sym)
     pin_len: float = 3.81,
     hide_pin_numbers: bool = False,
 ) -> SNode:
-    """Create a clean rectangular IC/connector symbol with left & right pins."""
+    """Create a clean rectangular IC/connector symbol with left, right, and optional bottom pins."""
     short = lib_id.split(":", 1)[1]
     sym = SNode([
         "symbol", q(lib_id),
@@ -383,10 +391,18 @@ def _sym_box(
     g0.append(SNode(["rectangle", SNode(["start", -half_w, half_h]), SNode(["end", half_w, -half_h]), _stroke(0.254), _fill("background")]))
     sym.append(g0)
     g1 = SNode(["symbol", q(f"{short}_1_1")])
-    for num, label, etype, py in left_pins:
-        g1.append(_pin(etype, -(half_w + pin_len), py, 0, pin_len, label, num))
-    for num, label, etype, py in right_pins:
-        g1.append(_pin(etype, half_w + pin_len, py, 180, pin_len, label, num))
+    for pin_def in left_pins:
+        num, label, etype, py = pin_def[:4]
+        is_hidden = bool(pin_def[4]) if len(pin_def) > 4 else False
+        g1.append(_pin(etype, -(half_w + pin_len), py, 0, pin_len, label, num, hide=is_hidden))
+    for pin_def in right_pins:
+        num, label, etype, py = pin_def[:4]
+        is_hidden = bool(pin_def[4]) if len(pin_def) > 4 else False
+        g1.append(_pin(etype, half_w + pin_len, py, 180, pin_len, label, num, hide=is_hidden))
+    for pin_def in (bottom_pins or []):
+        num, label, etype, px = pin_def[:4]
+        is_hidden = bool(pin_def[4]) if len(pin_def) > 4 else False
+        g1.append(_pin(etype, px, -(half_h + pin_len), 90, pin_len, label, num, hide=is_hidden))
     sym.append(g1)
     return sym
 
@@ -399,7 +415,7 @@ class SheetBuilder:
     def __init__(self, spec: dict[str, Any]) -> None:
         self.spec = spec
         self.cmap = component_by_ref(spec)
-        self.conns = connection_map(spec)
+        self.conns = kicad_connection_map(spec)
         self.items: list[SNode] = []
         self.pwr_idx = 0
         self.flg_idx = 0
@@ -539,8 +555,13 @@ class SheetBuilder:
             _prop("Footprint", comp["footprint"], x, y, hide=True),
             _prop("Datasheet", "", x, y, hide=True),
         ])
+        seen_knums: set[str] = set()
         for pad in comp["pads"]:
-            node.append(SNode(["pin", q(str(pad["number"])), SNode(["uuid", uid()])]))
+            knum = kicad_pad_number(pad)
+            if not knum or knum in seen_knums:
+                continue
+            seen_knums.add(knum)
+            node.append(SNode(["pin", q(knum), SNode(["uuid", uid()])]))
         node.append(SNode([
             "instances",
             SNode([
@@ -643,58 +664,116 @@ class SheetBuilder:
         return ex, ey
 
 
-def _u1_pin_layout(spec: dict[str, Any]) -> tuple[list[tuple[str, str, str, float]], list[tuple[str, str, str, float]]]:
-    """Derive U1 symbol left/right pins from SSOT U1 pads and nets."""
+def _u1_pin_layout(
+    spec: dict[str, Any],
+) -> tuple[
+    list[tuple[str, str, str, float]],
+    list[tuple[str, str, str, float]],
+    list[tuple[str, str, str, float]],
+]:
+    """Derive U1 symbol left/right/bottom pins from official Rev B 53-pin ESP32-C3-MINI-1."""
     u1 = component_by_ref(spec)["U1"]
-    conns = connection_map(spec)
-    pad_nums = {str(p["number"]) for p in u1["pads"]}
+    conns = kicad_connection_map(spec)
+    pad_knums = {kicad_pad_number(p) for p in u1["pads"] if kicad_pad_number(p)}
 
-    left_order = ["3V3", "EN", "BOOT", "IO9", "IO18", "IO19", "GND"]
-    right_order = ["IO4", "IO5", "IO6", "IO7", "IO10", "IO3", "IO20", "IO21", "IO2", "IO8"]
-    assert set(left_order) | set(right_order) == pad_nums, (
-        f"U1 schematic pin list mismatch with SSOT pads: {pad_nums ^ (set(left_order) | set(right_order))}"
+    pin_names = {
+        "3": "3V3",
+        "5": "IO2",
+        "6": "IO3",
+        "8": "EN",
+        "16": "IO10",
+        "18": "IO4",
+        "19": "IO5",
+        "20": "IO6",
+        "21": "IO7",
+        "22": "IO8",
+        "23": "IO9",
+        "26": "IO18",
+        "27": "IO19",
+        "30": "IO20",
+        "31": "IO21",
+    }
+    gnd_pins = ["1", "2", "11", "14", *(str(p) for p in range(36, 54))]
+    left_main = ["3", "8", "23", "26", "27"]
+    right_order = ["18", "19", "20", "21", "16", "6", "30", "31", "5", "22"]
+    nc_bottom = ["4", "7", "9", "10", "12", "13", "15", "17", "24", "25", "28", "29", "32", "33", "34", "35"]
+
+    all_sym = set(left_main) | set(gnd_pins) | set(right_order) | set(nc_bottom)
+    assert all_sym == pad_knums, (
+        f"U1 schematic pin list mismatch with SSOT pads: {pad_knums ^ all_sym}"
     )
 
     def etype_for(pin: str) -> str:
-        if pin in ("3V3", "GND"):
+        if pin == "3" or pin in gnd_pins:
             return "power_in"
-        if pin in ("EN", "BOOT"):
+        if pin in ("8", "5", "22") or pin in nc_bottom:
             return "passive"
         return "bidirectional"
 
     def label_for(pin: str) -> str:
+        if pin in gnd_pins:
+            return "GND"
+        if pin in nc_bottom:
+            return "NC"
+        pname = pin_names[pin]
         net = conns.get(("U1", pin), "")
         if net.startswith("NC_"):
-            return f"{pin} (NC)"
-        if pin in ("3V3", "GND", "EN", "BOOT"):
-            return pin
-        return f"{pin}/{net}" if net else pin
+            return f"{pname} (NC)"
+        if pname in ("3V3", "EN"):
+            return pname
+        return f"{pname}/{net}" if net else pname
 
-    # Spread pins cleanly on 5.08 mm (200 mil) pitch inside a tall MCU symbol.
-    left_pins = [(p, label_for(p), etype_for(p), round(22.86 - i * 7.62, 2)) for i, p in enumerate(left_order)]
-    right_pins = [(p, label_for(p), etype_for(p), round(22.86 - i * 5.08, 2)) for i, p in enumerate(right_order)]
-    return left_pins, right_pins
+    # Spread active pins cleanly on left & right; stack all 22 GND pads at y = -22.86
+    # with pin 1 visible and the 21 extra stacked GND pins hidden per KiCad convention.
+    left_pins: list[tuple] = [
+        (p, label_for(p), etype_for(p), round(22.86 - i * 7.62, 2), False)
+        for i, p in enumerate(left_main)
+    ]
+    for idx, gp in enumerate(gnd_pins):
+        left_pins.append((gp, "GND", "power_in" if idx == 0 else "passive", -22.86, idx > 0))
+
+    right_pins: list[tuple[str, str, str, float]] = [
+        (p, label_for(p), etype_for(p), round(22.86 - i * 5.08, 2))
+        for i, p in enumerate(right_order)
+    ]
+    # Place the 16 unused module LGA pads cleanly along the bottom on a 2.54 mm grid
+    bottom_pins: list[tuple[str, str, str, float]] = [
+        (p, "NC", "passive", round(-20.32 + i * 2.54, 2))
+        for i, p in enumerate(nc_bottom)
+    ]
+    return left_pins, right_pins, bottom_pins
 
 
 def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
     validate_structure(spec)
     cmap = component_by_ref(spec)
-    conns = connection_map(spec)
+    conns = kicad_connection_map(spec)
 
     # ---- Define lib_symbols ----
-    u1_left, u1_right = _u1_pin_layout(spec)
+    u1_left, u1_right, u1_bottom = _u1_pin_layout(spec)
 
+    # J1: Official GCT USB4110 (all-SMD 16P Type-C; paired pins stacked per KiCad standard)
     j1_right = [
-        ("VBUS", "VBUS", "passive", 12.7),
-        ("CC1", "CC1", "passive", 7.62),
-        ("CC2", "CC2", "passive", 2.54),
-        ("D-", "D-", "passive", -2.54),
-        ("D+", "D+", "passive", -7.62),
-        ("GND", "GND", "passive", -12.7),
-        ("SHIELD_1", "SH1", "passive", -15.24),
-        ("SHIELD_2", "SH2", "passive", -17.78),
+        ("A4", "VBUS", "passive", 15.24),
+        ("B9", "VBUS", "passive", 15.24),
+        ("A9", "VBUS", "passive", 15.24),
+        ("B4", "VBUS", "passive", 15.24),
+        ("A5", "CC1", "passive", 10.16),
+        ("B5", "CC2", "passive", 5.08),
+        ("A7", "D-", "passive", 0.0),
+        ("B7", "D-", "passive", 0.0),
+        ("A6", "D+", "passive", -5.08),
+        ("B6", "D+", "passive", -5.08),
+        ("A8", "SBU1", "passive", -10.16),
+        ("B8", "SBU2", "passive", -12.7),
+        ("A1", "GND", "passive", -15.24),
+        ("B12", "GND", "passive", -15.24),
+        ("A12", "GND", "passive", -15.24),
+        ("B1", "GND", "passive", -15.24),
+        ("SH", "SHIELD", "passive", -17.78),
     ]
-    assert {p[0] for p in j1_right} == {str(p["number"]) for p in cmap["J1"]["pads"]}
+    j1_knums = {kicad_pad_number(p) for p in cmap["J1"]["pads"] if kicad_pad_number(p)}
+    assert {p[0] for p in j1_right} == j1_knums, f"J1 pin mismatch: {j1_knums ^ {p[0] for p in j1_right}}"
 
     u2_left = [
         ("1", "VIN", "power_in", 5.08),
@@ -705,33 +784,35 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
         ("5", "VOUT", "power_out", 5.08),
         ("4", "NC", "passive", -5.08),
     ]
-    assert {p[0] for p in u2_left + u2_right} == {str(p["number"]) for p in cmap["U2"]["pads"]}
+    assert {p[0] for p in u2_left + u2_right} == {kicad_pad_number(p) for p in cmap["U2"]["pads"]}
 
+    # U3: Official ASAIR AHT20 SMD-6 (1=NC, 2=VDD, 3=SCL, 4=SDA, 5=GND, 6=NC)
     u3_left = [
-        ("VDD", "VDD", "power_in", 5.08),
-        ("SDA", "SDA", "bidirectional", 0.0),
-        ("SCL", "SCL", "bidirectional", -5.08),
+        ("2", "VDD", "power_in", 5.08),
+        ("4", "SDA", "bidirectional", 0.0),
+        ("3", "SCL", "bidirectional", -5.08),
     ]
     u3_right = [
-        ("GND", "GND", "power_in", 5.08),
-        ("NC1", "NC1", "passive", 0.0),
-        ("NC2", "NC2", "passive", -5.08),
+        ("5", "GND", "power_in", 5.08),
+        ("1", "NC", "passive", 0.0),
+        ("6", "NC", "passive", -5.08),
     ]
-    assert {p[0] for p in u3_left + u3_right} == {str(p["number"]) for p in cmap["U3"]["pads"]}
+    assert {p[0] for p in u3_left + u3_right} == {kicad_pad_number(p) for p in cmap["U3"]["pads"]}
 
+    # U4: Official Bosch BMP280 LGA-8 (1=GND, 2=CSB, 3=SDA, 4=SCL, 5=SDO, 6=VDDIO, 7=GND, 8=VDD)
     u4_left = [
-        ("VDD", "VDD", "power_in", 7.62),
-        ("VDDIO", "VDDIO", "power_in", 2.54),
-        ("SDA", "SDA", "bidirectional", -2.54),
-        ("SCL", "SCL", "bidirectional", -7.62),
+        ("8", "VDD", "power_in", 7.62),
+        ("6", "VDDIO", "power_in", 2.54),
+        ("3", "SDA", "bidirectional", -2.54),
+        ("4", "SCL", "bidirectional", -7.62),
     ]
     u4_right = [
-        ("CSB", "CSB", "input", 7.62),
-        ("SDO", "SDO", "input", 2.54),
-        ("GND", "GND", "power_in", -2.54),
-        ("NC8", "NC", "passive", -7.62),
+        ("2", "CSB", "input", 7.62),
+        ("5", "SDO", "input", 2.54),
+        ("1", "GND", "power_in", -2.54),
+        ("7", "GND", "power_in", -7.62),
     ]
-    assert {p[0] for p in u4_left + u4_right} == {str(p["number"]) for p in cmap["U4"]["pads"]}
+    assert {p[0] for p in u4_left + u4_right} == {kicad_pad_number(p) for p in cmap["U4"]["pads"]}
 
     j2_left = [
         ("TX", "1:TX", "passive", 10.16),
@@ -740,7 +821,7 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
         ("GND", "4:GND", "passive", -5.08),
         ("5V", "5:5V", "passive", -10.16),
     ]
-    assert {p[0] for p in j2_left} == {str(p["number"]) for p in cmap["J2"]["pads"]}
+    assert {p[0] for p in j2_left} == {kicad_pad_number(p) for p in cmap["J2"]["pads"]}
 
     lib_symbols = SNode([
         "lib_symbols",
@@ -756,11 +837,11 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
         _sym_switch(),
         _sym_testpoint(),
         _sym_mounting_hole(),
-        _sym_box("DC:USB_C_16P", "J", 6.35, 20.32, [], j1_right, hide_pin_numbers=True),
+        _sym_box("DC:USB_C_16P", "J", 6.35, 22.86, [], j1_right, hide_pin_numbers=True),
         _sym_box("DC:AP2112K_3V3", "U", 8.89, 8.89, u2_left, u2_right),
-        _sym_box("DC:ESP32_C3_MINI_1", "U", 15.24, 27.94, u1_left, u1_right),
-        _sym_box("DC:AHT20", "U", 7.62, 8.89, u3_left, u3_right, hide_pin_numbers=True),
-        _sym_box("DC:BMP280", "U", 7.62, 11.43, u4_left, u4_right, hide_pin_numbers=True),
+        _sym_box("DC:ESP32_C3_MINI_1", "U", 22.86, 27.94, u1_left, u1_right, bottom_pins=u1_bottom),
+        _sym_box("DC:AHT20", "U", 7.62, 8.89, u3_left, u3_right),
+        _sym_box("DC:BMP280", "U", 7.62, 11.43, u4_left, u4_right),
         _sym_box("DC:LD2410C_HDR", "J", 7.62, 12.7, j2_left, [], hide_pin_numbers=True),
     ])
 
@@ -771,13 +852,13 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
     # =========================================================================
     sb.frame(17.78, 17.78, 149.86, 142.24, "1. USB-C INPUT & 3.3V LDO POWER")
 
-    # J1 USB Type-C
-    j1_x, j1_y = 33.02, 68.58
-    sb.place_component("J1", "DC:USB_C_16P", j1_x, j1_y, ref_xy=(j1_x - 6.35, j1_y - 22.0), val_xy=(j1_x - 6.35, j1_y + 22.86), ref_justify="left", val_justify="left")
+    # J1 USB Type-C (GCT USB4110)
+    j1_x, j1_y = 33.02, 71.12
+    sb.place_component("J1", "DC:USB_C_16P", j1_x, j1_y, ref_xy=(j1_x - 6.35, j1_y - 24.5), val_xy=(22.86, 124.46), ref_justify="left", val_justify="left")
     j1_px = round(j1_x + 6.35 + 3.81, 2)  # 43.18
 
-    # VBUS rail from J1.VBUS across to U2.VIN / U2.EN and C_VBUS
-    vbus_y = round(j1_y - 12.7, 2)  # 55.88
+    # VBUS rail from J1.A4/B9/A9/B4 across to U2.VIN / U2.EN and C_VBUS
+    vbus_y = round(j1_y - 15.24, 2)  # 55.88
     u2_x, u2_y = 114.3, 60.96
     u2_lpx = round(u2_x - 8.89 - 3.81, 2)  # 101.6
     u2_rpx = round(u2_x + 8.89 + 3.81, 2)  # 127.0
@@ -790,7 +871,7 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
     sb.junction(66.04, vbus_y)
     sb.place_pwr_flag(66.04, vbus_y - 5.08)
 
-    # C_VBUS (22uF) hanging off VBUS, labels on the left for clear separation from U2.GND
+    # C_VBUS (22uF) hanging off VBUS
     cv_x, cv_y = 86.36, 73.66
     sb.place_component("C_VBUS", "DC:C_V", cv_x, cv_y, ref_xy=(cv_x - 2.54, cv_y - 1.27), val_xy=(cv_x - 2.54, cv_y + 1.27), ref_justify="right", val_justify="right")
     sb.wire(cv_x, vbus_y, cv_x, round(cv_y - 3.81, 2))
@@ -798,46 +879,47 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
     sb.wire(cv_x, round(cv_y + 3.81, 2), cv_x, round(cv_y + 7.62, 2))
     sb.place_power("GND", cv_x, round(cv_y + 7.62, 2))
 
-    # CC1 -> R_CC1 -> GND, CC2 -> R_CC2 -> GND
-    cc1_y = round(j1_y - 7.62, 2)  # 60.96
-    cc2_y = round(j1_y - 2.54, 2)  # 66.04
+    # CC1 (A5) -> R_CC1 -> GND, CC2 (B5) -> R_CC2 -> GND
+    cc1_y = round(j1_y - 10.16, 2)  # 60.96
+    cc2_y = round(j1_y - 5.08, 2)   # 66.04
     rcc1_x, rcc1_y = 58.42, 109.22
     rcc2_x, rcc2_y = 76.2, 109.22
     sb.place_component("R_CC1", "DC:R_V", rcc1_x, rcc1_y, ref_xy=(rcc1_x + 2.03, rcc1_y - 1.0), val_xy=(rcc1_x + 2.03, rcc1_y + 1.0), ref_justify="left", val_justify="left")
     sb.place_component("R_CC2", "DC:R_V", rcc2_x, rcc2_y, ref_xy=(rcc2_x + 2.03, rcc2_y - 1.0), val_xy=(rcc2_x + 2.03, rcc2_y + 1.0), ref_justify="left", val_justify="left")
     sb.wire(j1_px, cc1_y, rcc1_x, cc1_y)
-    sb.label(conns[("J1", "CC1")], 48.26, cc1_y, 0, "left bottom")
+    sb.label(conns[("J1", "A5")], 48.26, cc1_y, 0, "left bottom")
     sb.wire(rcc1_x, cc1_y, rcc1_x, round(rcc1_y - 3.81, 2))
     sb.wire(rcc1_x, round(rcc1_y + 3.81, 2), rcc1_x, round(rcc1_y + 7.62, 2))
     sb.place_power("GND", rcc1_x, round(rcc1_y + 7.62, 2))
 
     sb.wire(j1_px, cc2_y, rcc2_x, cc2_y)
-    sb.label(conns[("J1", "CC2")], 63.5, cc2_y, 0, "left bottom")
+    sb.label(conns[("J1", "B5")], 63.5, cc2_y, 0, "left bottom")
     sb.wire(rcc2_x, cc2_y, rcc2_x, round(rcc2_y - 3.81, 2))
     sb.wire(rcc2_x, round(rcc2_y + 3.81, 2), rcc2_x, round(rcc2_y + 7.62, 2))
     sb.place_power("GND", rcc2_x, round(rcc2_y + 7.62, 2))
 
-    # USB D- / D+ labels
-    dm_y = round(j1_y + 2.54, 2)
-    dp_y = round(j1_y + 7.62, 2)
+    # USB D- (A7/B7) / D+ (A6/B6) labels
+    dm_y = round(j1_y, 2)
+    dp_y = round(j1_y + 5.08, 2)
     sb.wire(j1_px, dm_y, round(j1_px + 10.16, 2), dm_y)
-    sb.label(conns[("J1", "D-")], round(j1_px + 10.16, 2), dm_y, 0, "right bottom")
+    sb.label(conns[("J1", "A7")], round(j1_px + 10.16, 2), dm_y, 0, "right bottom")
     sb.wire(j1_px, dp_y, round(j1_px + 10.16, 2), dp_y)
-    sb.label(conns[("J1", "D+")], round(j1_px + 10.16, 2), dp_y, 0, "right bottom")
+    sb.label(conns[("J1", "A6")], round(j1_px + 10.16, 2), dp_y, 0, "right bottom")
 
-    # J1 GND + SHIELD_1 + SHIELD_2 bus to GND + PWR_FLAG (placed cleanly below J1)
+    # SBU1 (A8) & SBU2 (B8) unused on USB 2.0
+    sb.no_connect(j1_px, round(j1_y + 10.16, 2))
+    sb.no_connect(j1_px, round(j1_y + 12.7, 2))
+
+    # J1 GND + SHIELD bus to GND + PWR_FLAG
     gnd_bus_x = round(j1_px + 5.08, 2)  # 48.26
-    gnd_y1 = round(j1_y + 12.7, 2)
-    gnd_y2 = round(j1_y + 15.24, 2)
-    gnd_y3 = round(j1_y + 17.78, 2)
-    for gy in (gnd_y1, gnd_y2, gnd_y3):
+    gnd_y1 = round(j1_y + 15.24, 2)
+    gnd_y2 = round(j1_y + 17.78, 2)
+    for gy in (gnd_y1, gnd_y2):
         sb.wire(j1_px, gy, gnd_bus_x, gy)
-    sb.wire(gnd_bus_x, gnd_y1, gnd_bus_x, round(gnd_y3 + 17.78, 2))
+    sb.wire(gnd_bus_x, gnd_y1, gnd_bus_x, round(gnd_y2 + 17.78, 2))
     sb.junction(gnd_bus_x, gnd_y2)
-    sb.junction(gnd_bus_x, gnd_y3)
-    sb.place_power("GND", gnd_bus_x, round(gnd_y3 + 17.78, 2))
-    # GND PWR_FLAG in clean open space below J1
-    flg_y = round(gnd_y3 + 12.7, 2)
+    sb.place_power("GND", gnd_bus_x, round(gnd_y2 + 17.78, 2))
+    flg_y = round(gnd_y2 + 12.7, 2)
     sb.wire(gnd_bus_x, flg_y, round(gnd_bus_x - 10.16, 2), flg_y)
     sb.junction(gnd_bus_x, flg_y)
     sb.place_pwr_flag(round(gnd_bus_x - 10.16, 2), flg_y)
@@ -868,7 +950,7 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
     sb.wire(c3_x, round(c3_y + 3.81, 2), c3_x, round(c3_y + 7.62, 2))
     sb.place_power("GND", c3_x, round(c3_y + 7.62, 2))
 
-    sb.text("Independent 5.1k CC1/CC2 pull-downs for USB-C 5V sink.\nAP2112K-3.3 provides up to 600 mA for ESP32-C3 + I2C sensors.", 22.86, 132.08, size=1.15, color=(70, 80, 95, 1))
+    sb.text("Independent 5.1k CC1/CC2 pull-downs for USB-C 5V sink (GCT USB4110 all-SMD).\nAP2112K-3.3 provides up to 600 mA for ESP32-C3 + I2C sensors.", 22.86, 132.08, size=1.15, color=(70, 80, 95, 1))
 
     # =========================================================================
     # SECTION 2: RESET, BOOT, STATUS LED & DEBUG (Bottom-Left)
@@ -908,7 +990,7 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
     sb.wire(sw2_x, round(sw2_y + 3.81, 2), sw2_x, round(sw2_y + 7.62, 2))
     sb.place_power("GND", sw2_x, round(sw2_y + 7.62, 2))
 
-    # Status LED: LED_K (GPIO3) -> R_LED (1k) -> LED_A -> D1 -> GND
+    # Status LED: LED_K (GPIO3) -> R_LED (1k) -> LED_A -> D1 (pin 2=A, pin 1=K) -> GND
     led_y = 236.22
     rled_x, d1_x = 45.72, 68.58
     sb.place_component("R_LED", "DC:R_H", rled_x, led_y, ref_xy=(rled_x, led_y - 2.54), val_xy=(rled_x, led_y + 2.54))
@@ -934,19 +1016,20 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
     # =========================================================================
     # SECTION 3: MCU CORE — ESP32-C3-MINI-1-N4 (Center)
     # =========================================================================
-    sb.frame(157.48, 17.78, 274.32, 218.44, "3. MCU CORE — ESP32-C3-MINI-1-N4")
+    sb.frame(157.48, 17.78, 274.32, 218.44, "3. MCU CORE — ESP32-C3-MINI-1-N4 (53-PIN LGA)")
 
     u1_x, u1_y = 215.9, 104.14
-    sb.place_component("U1", "DC:ESP32_C3_MINI_1", u1_x, u1_y, ref_xy=(u1_x - 15.24, u1_y - 29.5), val_xy=(u1_x + 15.24, u1_y - 29.5), ref_justify="left", val_justify="right")
-    u1_lpx = round(u1_x - 15.24 - 3.81, 2)  # 196.85
-    u1_rpx = round(u1_x + 15.24 + 3.81, 2)  # 234.95
+    sb.place_component("U1", "DC:ESP32_C3_MINI_1", u1_x, u1_y, ref_xy=(u1_x - 22.86, u1_y - 29.5), val_xy=(u1_x + 22.86, u1_y - 29.5), ref_justify="left", val_justify="right")
+    u1_lpx = round(u1_x - 22.86 - 3.81, 2)  # 189.23
+    u1_rpx = round(u1_x + 22.86 + 3.81, 2)  # 242.57
+    u1_bpy = round(u1_y + 27.94 + 3.81, 2)  # 135.89
 
-    u1_left_map = {num: round(u1_y - py, 2) for num, _, _, py in u1_left}
-    u1_right_map = {num: round(u1_y - py, 2) for num, _, _, py in u1_right}
+    u1_left_map = {p[0]: round(u1_y - p[3], 2) for p in u1_left}
+    u1_right_map = {p[0]: round(u1_y - p[3], 2) for p in u1_right}
 
-    # U1.3V3 + C_ESP decoupling right beside MCU
-    cesp_x, cesp_y = 177.8, 93.98
-    u1_3v3_y = u1_left_map["3V3"]  # 81.28
+    # U1.3 (3V3) + C_ESP decoupling right beside MCU
+    cesp_x, cesp_y = 170.18, 93.98
+    u1_3v3_y = u1_left_map["3"]  # 81.28
     sb.wire(u1_lpx, u1_3v3_y, cesp_x, u1_3v3_y)
     sb.wire(cesp_x, u1_3v3_y, cesp_x, round(u1_3v3_y - 5.08, 2))
     sb.junction(cesp_x, u1_3v3_y)
@@ -956,35 +1039,29 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
     sb.wire(cesp_x, round(cesp_y + 3.81, 2), cesp_x, round(cesp_y + 7.62, 2))
     sb.place_power("GND", cesp_x, round(cesp_y + 7.62, 2))
 
-    # U1.EN
-    sb.connect_pin("U1", "EN", u1_lpx, u1_left_map["EN"], "left", stub=10.16)
-    # U1.BOOT and U1.IO9 are both on net BOOT: tie together cleanly
-    boot_y1 = u1_left_map["BOOT"]
-    boot_y2 = u1_left_map["IO9"]
-    boot_bus_x = round(u1_lpx - 5.08, 2)
-    sb.wire(u1_lpx, boot_y1, boot_bus_x, boot_y1)
-    sb.wire(u1_lpx, boot_y2, boot_bus_x, boot_y2)
-    sb.wire(boot_bus_x, boot_y1, boot_bus_x, boot_y2)
-    sb.wire(boot_bus_x, boot_y2, round(boot_bus_x - 7.62, 2), boot_y2)
-    sb.junction(boot_bus_x, boot_y2)
-    sb.label(conns[("U1", "IO9")], round(boot_bus_x - 7.62, 2), boot_y2, 0, "left bottom")
-    # U1 USB_DM, USB_DP, GND
-    sb.connect_pin("U1", "IO18", u1_lpx, u1_left_map["IO18"], "left", stub=12.7)
-    sb.connect_pin("U1", "IO19", u1_lpx, u1_left_map["IO19"], "left", stub=12.7)
-    sb.connect_pin("U1", "GND", u1_lpx, u1_left_map["GND"], "left", stub=5.08)
+    # U1 active left pins: EN (8), IO9/BOOT (23), IO18/USB_DM (26), IO19/USB_DP (27), stacked GND (1,2,11,14,36..53)
+    sb.connect_pin("U1", "8", u1_lpx, u1_left_map["8"], "left", stub=10.16)
+    sb.connect_pin("U1", "23", u1_lpx, u1_left_map["23"], "left", stub=12.7)
+    sb.connect_pin("U1", "26", u1_lpx, u1_left_map["26"], "left", stub=12.7)
+    sb.connect_pin("U1", "27", u1_lpx, u1_left_map["27"], "left", stub=12.7)
+    sb.connect_pin("U1", "1", u1_lpx, u1_left_map["1"], "left", stub=5.08)
 
-    # U1 right pins: I2C, UART, RADAR_OUT, LED, TP, NC
+    # U1 right pins: I2C, UART, RADAR_OUT, LED, TP, NC_GPIO2, NC_GPIO8
     for pnum, _, _, _ in u1_right:
         sb.connect_pin("U1", pnum, u1_rpx, u1_right_map[pnum], "right", stub=12.7)
+
+    # U1 bottom unused NC LGA pins
+    for _, _, _, px in u1_bottom:
+        sb.no_connect(round(u1_x + px, 2), u1_bpy)
 
     # Design note inside MCU section
     i2c_devs = ", ".join(f"{d['part']} ({d['address']})" for d in spec["electrical"]["interfaces"]["i2c0"]["devices"])
     sb.text(
-        f"SSOT Pin Map Summary:\n"
-        f"- I2C0: SDA=GPIO{spec['electrical']['firmware_pins']['i2c_sda']}, SCL=GPIO{spec['electrical']['firmware_pins']['i2c_scl']} -> {i2c_devs}\n"
-        f"- UART1 (LD2410C 256000 8N1): TX=GPIO{spec['electrical']['firmware_pins']['uart_tx']}, RX=GPIO{spec['electrical']['firmware_pins']['uart_rx']}, OUT=GPIO{spec['electrical']['firmware_pins']['radar_out']}\n"
-        f"- USB Serial/JTAG: D-=GPIO{spec['electrical']['firmware_pins']['usb_dm']}, D+=GPIO{spec['electrical']['firmware_pins']['usb_dp']}\n"
-        f"- Reserved NC: GPIO{spec['electrical']['firmware_pins']['nc'][0]}, GPIO{spec['electrical']['firmware_pins']['nc'][1]} (strapping pins kept unconnected)\n"
+        f"SSOT Pin Map Summary (Rev {spec['project']['revision']} Official Datasheet Pins):\n"
+        f"- I2C0: SDA=GPIO{spec['electrical']['firmware_pins']['i2c_sda']} (pin 18), SCL=GPIO{spec['electrical']['firmware_pins']['i2c_scl']} (pin 19) -> {i2c_devs}\n"
+        f"- UART1 (LD2410C 256000 8N1, crossed): TX=GPIO{spec['electrical']['firmware_pins']['uart_tx']}->J2.RX, RX=GPIO{spec['electrical']['firmware_pins']['uart_rx']}->J2.TX, OUT=GPIO{spec['electrical']['firmware_pins']['radar_out']}\n"
+        f"- USB Serial/JTAG: D-=GPIO{spec['electrical']['firmware_pins']['usb_dm']} (pin 26), D+=GPIO{spec['electrical']['firmware_pins']['usb_dp']} (pin 27)\n"
+        f"- Reserved NC: GPIO{spec['electrical']['firmware_pins']['nc'][0]} (pin 5), GPIO{spec['electrical']['firmware_pins']['nc'][1]} (pin 22) strapping pins NC\n"
         f"- RF Keepout: Y=0..6 mm copper-free on F.Cu & B.Cu",
         162.56, 187.96, size=1.15, color=(55, 70, 90, 1),
     )
@@ -1027,7 +1104,7 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
     sb.place_component("U4", "DC:BMP280", u4_x, u4_y, ref_xy=(u4_x - 7.62, u4_y - 13.0), val_xy=(u4_x + 7.62, u4_y - 13.0), ref_justify="left", val_justify="right")
     u4_lpx = round(u4_x - 7.62 - 3.81, 2)
     u4_rpx = round(u4_x + 7.62 + 3.81, 2)
-    # Tie VDD + VDDIO together to 3V3
+    # Tie VDD (8) + VDDIO (6) together to 3V3
     u4_vdd_y = round(u4_y - 7.62, 2)
     u4_vddio_y = round(u4_y - 2.54, 2)
     u4_p_x = round(u4_lpx - 5.08, 2)
@@ -1036,11 +1113,11 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
     sb.wire(u4_p_x, u4_vdd_y, u4_p_x, u4_vddio_y)
     sb.wire(u4_p_x, u4_vdd_y, u4_p_x, round(u4_vdd_y - 5.08, 2))
     sb.junction(u4_p_x, u4_vdd_y)
-    sb.place_power(conns[("U4", "VDD")], u4_p_x, round(u4_vdd_y - 5.08, 2))
-    # SDA / SCL
-    sb.connect_pin("U4", "SDA", u4_lpx, round(u4_y + 2.54, 2), "left", stub=10.16)
-    sb.connect_pin("U4", "SCL", u4_lpx, round(u4_y + 7.62, 2), "left", stub=10.16)
-    # Tie CSB + SDO together to 3V3 (I2C mode, addr 0x77)
+    sb.place_power(conns[("U4", "8")], u4_p_x, round(u4_vdd_y - 5.08, 2))
+    # SDA (3) / SCL (4)
+    sb.connect_pin("U4", "3", u4_lpx, round(u4_y + 2.54, 2), "left", stub=10.16)
+    sb.connect_pin("U4", "4", u4_lpx, round(u4_y + 7.62, 2), "left", stub=10.16)
+    # Tie CSB (2) + SDO (5) together to 3V3 (I2C mode, addr 0x77)
     u4_csb_y = round(u4_y - 7.62, 2)
     u4_sdo_y = round(u4_y - 2.54, 2)
     u4_r_x = round(u4_rpx + 5.08, 2)
@@ -1049,10 +1126,15 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
     sb.wire(u4_r_x, u4_csb_y, u4_r_x, u4_sdo_y)
     sb.wire(u4_r_x, u4_csb_y, u4_r_x, round(u4_csb_y - 5.08, 2))
     sb.junction(u4_r_x, u4_csb_y)
-    sb.place_power(conns[("U4", "CSB")], u4_r_x, round(u4_csb_y - 5.08, 2))
-    # GND & NC8
-    sb.connect_pin("U4", "GND", u4_rpx, round(u4_y + 2.54, 2), "right", stub=5.08)
-    sb.connect_pin("U4", "NC8", u4_rpx, round(u4_y + 7.62, 2), "right", stub=5.08)
+    sb.place_power(conns[("U4", "2")], u4_r_x, round(u4_csb_y - 5.08, 2))
+    # Tie GND (1) + GND (7) together to GND
+    u4_g1_y = round(u4_y + 2.54, 2)
+    u4_g7_y = round(u4_y + 7.62, 2)
+    sb.wire(u4_rpx, u4_g1_y, u4_r_x, u4_g1_y)
+    sb.wire(u4_rpx, u4_g7_y, u4_r_x, u4_g7_y)
+    sb.wire(u4_r_x, u4_g1_y, u4_r_x, round(u4_g7_y + 5.08, 2))
+    sb.junction(u4_r_x, u4_g7_y)
+    sb.place_power("GND", u4_r_x, round(u4_g7_y + 5.08, 2))
 
     cb_x, cb_y = 370.84, 121.92
     sb.place_component("C_BMP280", "DC:C_V", cb_x, cb_y, ref_xy=(cb_x + 2.54, cb_y - 1.27), val_xy=(cb_x + 2.54, cb_y + 1.27), ref_justify="left", val_justify="left")
@@ -1086,7 +1168,7 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
         else:
             sb.connect_pin("J2", num, j2_lpx, round(j2_y - py, 2), "left", stub=15.24)
 
-    sb.text("Back-side 1x5P header.\nPin order: TX / RX / OUT / GND / 5V.\nPowered from 5V_VBUS.\nEnvelope: 16 x 22 mm on B.Fab.", 358.14, 190.5, size=1.15, color=(70, 80, 95, 1))
+    sb.text("Back-side 1x5P header.\nPin order: TX / RX / OUT / GND / 5V.\nUART crossed: TX->UART_RX, RX->UART_TX.\nPowered from 5V_VBUS. Envelope: 16x22 mm.", 358.14, 190.5, size=1.15, color=(70, 80, 95, 1))
 
     # =========================================================================
     # SECTION 6: MECHANICAL MOUNTING HOLES (Bottom-Center, clear of title block)
