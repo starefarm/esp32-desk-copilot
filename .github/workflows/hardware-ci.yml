@@ -72,8 +72,11 @@ jobs:
       - name: KiCad ERC gate
         shell: bash
         run: |
-          kicad-cli sch erc --severity-all --exit-code-violations \
-            --output build/erc-ci.rpt build/kicad/esp32_desk_copilot.kicad_sch
+          if ! kicad-cli sch erc --severity-all --exit-code-violations \
+            --output build/erc-ci.rpt build/kicad/esp32_desk_copilot.kicad_sch; then
+            cat build/erc-ci.rpt
+            exit 1
+          fi
       - name: Schematic PDF, SVG, and Netlist export
         shell: bash
         run: |
@@ -93,8 +96,11 @@ jobs:
       - name: KiCad DRC gate
         shell: bash
         run: |
-          kicad-cli pcb drc --severity-all --exit-code-violations \
-            --output build/drc-ci.rpt build/kicad/esp32_desk_copilot.kicad_pcb
+          if ! kicad-cli pcb drc --severity-all --exit-code-violations \
+            --output build/drc-ci.rpt build/kicad/esp32_desk_copilot.kicad_pcb; then
+            cat build/drc-ci.rpt
+            exit 1
+          fi
       - name: Gerber, drill, and CPL export
         shell: bash
         run: |
