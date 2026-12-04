@@ -58,7 +58,9 @@ jobs:
 
   kicad:
     runs-on: ubuntu-latest
-    container: kicad/kicad:8.0
+    container:
+      image: kicad/kicad:8.0
+      options: --user root
     needs: software
     steps:
       - uses: actions/checkout@v4
