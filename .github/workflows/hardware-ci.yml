@@ -1,0 +1,134 @@
+name: Hardware CI
+
+on:
+  push:
+    paths:
+      - "spec/**"
+      - "generators/**"
+      - "extensions/**"
+      - "tests/**"
+      - "firmware/**"
+      - "dashboard/**"
+      - "docs/**"
+      - "README*.md"
+      - "AGENTS.md"
+      - "CONTRIBUTING.md"
+      - "Makefile"
+      - "requirements.txt"
+      - ".github/workflows/hardware-ci.yml"
+  pull_request:
+    paths:
+      - "spec/**"
+      - "generators/**"
+      - "extensions/**"
+      - "tests/**"
+      - "firmware/**"
+      - "dashboard/**"
+      - "docs/**"
+      - "README*.md"
+      - "AGENTS.md"
+      - "CONTRIBUTING.md"
+      - "Makefile"
+      - "requirements.txt"
+      - ".github/workflows/hardware-ci.yml"
+
+jobs:
+  software:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python tools
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+      - name: Build
+        run: make build
+      - name: Test
+        run: make test
+      - name: Documentation drift
+        run: make check-drift
+      - name: Upload generated design
+        uses: actions/upload-artifact@v4
+        with:
+          name: hardware-design
+          path: build/
+
+  kicad:
+    runs-on: ubuntu-latest
+    container: kicad/kicad:8.0
+    needs: software
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download generated design
+        uses: actions/download-artifact@v4
+        with:
+          name: hardware-design
+          path: build
+      - name: KiCad ERC gate
+        shell: bash
+        run: |
+          kicad-cli sch erc --severity-all --exit-code-violations \
+            --output build/erc-ci.rpt build/kicad/esp32_desk_copilot.kicad_sch
+      - name: Schematic PDF, SVG, and Netlist export
+        shell: bash
+        run: |
+          kicad-cli sch export pdf --output build/schematic.pdf \
+            build/kicad/esp32_desk_copilot.kicad_sch
+          mkdir -p build/_sch_svg
+          kicad-cli sch export svg --output build/_sch_svg \
+            build/kicad/esp32_desk_copilot.kicad_sch
+          cp build/_sch_svg/*.svg build/schematic.svg
+          rm -rf build/_sch_svg
+          kicad-cli sch export netlist --output build/esp32_desk_copilot.net \
+            build/kicad/esp32_desk_copilot.kicad_sch
+      - name: Fill zones with KiCad 8
+        shell: bash
+        run: |
+          KICAD_PYTHON="$(command -v python3)" python3 generators/fill_zones.py --require
+      - name: KiCad DRC gate
+        shell: bash
+        run: |
+          kicad-cli pcb drc --severity-all --exit-code-violations \
+            --output build/drc-ci.rpt build/kicad/esp32_desk_copilot.kicad_pcb
+      - name: Gerber, drill, and CPL export
+        shell: bash
+        run: |
+          mkdir -p build/gerbers
+          kicad-cli pcb export gerbers --output build/gerbers/ \
+            --layers F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts \
+            build/kicad/esp32_desk_copilot.kicad_pcb
+          kicad-cli pcb export drill --output build/gerbers/ build/kicad/esp32_desk_copilot.kicad_pcb
+          kicad-cli pcb export pos --output build/CPL.csv \
+            --format csv --units mm --side both build/kicad/esp32_desk_copilot.kicad_pcb
+          python3 - <<'PY'
+          import shutil
+          shutil.make_archive("build/esp32-desk-copilot-gerbers", "zip", "build/gerbers")
+          PY
+      - name: KiCad SVG preview
+        shell: bash
+        run: |
+          kicad-cli pcb export svg --output build/esp32-desk-copilot-preview.svg \
+            --layers F.Cu,B.Cu,F.Silkscreen,B.Silkscreen,Edge.Cuts \
+            --page-size-mode 2 --exclude-drawing-sheet \
+            build/kicad/esp32_desk_copilot.kicad_pcb
+      - name: Upload fabrication artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-desk-copilot-fabrication
+          path: |
+            build/kicad/esp32_desk_copilot.kicad_pcb
+            build/kicad/esp32_desk_copilot.kicad_sch
+            build/kicad/esp32_desk_copilot.kicad_pro
+            build/schematic.pdf
+            build/schematic.svg
+            build/esp32_desk_copilot.net
+            build/gerbers/
+            build/esp32-desk-copilot-gerbers.zip
+            build/esp32-desk-copilot-preview.svg
+            build/BOM.csv
+            build/CPL.csv
+            build/erc-ci.rpt
+            build/drc-ci.rpt

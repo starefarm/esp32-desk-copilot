@@ -1,0 +1,732 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.inspire/esp32-desk-copilot/hardware.schema.json",
+  "title": "ESP32 Desk Copilot hardware specification",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project",
+    "board",
+    "fabrication",
+    "keepouts",
+    "clearance_rules",
+    "electrical",
+    "mechanical",
+    "components",
+    "bom",
+    "firmware"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "name",
+        "title",
+        "revision",
+        "company"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "company": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "board": {
+      "type": "object",
+      "required": [
+        "width_mm",
+        "height_mm",
+        "corner_radius_mm",
+        "layers",
+        "thickness_mm",
+        "finished",
+        "mounting_holes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "width_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "corner_radius_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "layers": {
+          "const": 2
+        },
+        "thickness_mm": {
+          "const": 1.6
+        },
+        "finished": {
+          "const": true
+        },
+        "mounting_holes": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "x_mm",
+              "y_mm",
+              "drill_mm",
+              "pad_mm",
+              "plated"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "x_mm": {
+                "type": "number"
+              },
+              "y_mm": {
+                "type": "number"
+              },
+              "drill_mm": {
+                "const": 2.2
+              },
+              "pad_mm": {
+                "type": "number",
+                "minimum": 2.2
+              },
+              "plated": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "fabrication": {
+      "type": "object",
+      "required": [
+        "copper_weight_oz",
+        "min_trace_width_mm",
+        "min_clearance_mm",
+        "min_via_drill_mm"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "copper_weight_oz": {
+          "const": 1
+        },
+        "min_trace_width_mm": {
+          "type": "number",
+          "minimum": 0.15
+        },
+        "min_clearance_mm": {
+          "type": "number",
+          "minimum": 0.15
+        },
+        "min_via_drill_mm": {
+          "type": "number",
+          "minimum": 0.3
+        }
+      }
+    },
+    "keepouts": {
+      "type": "object",
+      "required": [
+        "antenna",
+        "thermal"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "antenna": {
+          "type": "object",
+          "required": [
+            "x1_mm",
+            "y1_mm",
+            "x2_mm",
+            "y2_mm",
+            "forbid_front_copper",
+            "forbid_back_copper",
+            "forbid_tracks",
+            "forbid_vias",
+            "forbid_back_occlusion"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "x1_mm": {
+              "type": "number"
+            },
+            "y1_mm": {
+              "type": "number"
+            },
+            "x2_mm": {
+              "type": "number"
+            },
+            "y2_mm": {
+              "type": "number"
+            },
+            "forbid_front_copper": {
+              "const": true
+            },
+            "forbid_back_copper": {
+              "const": true
+            },
+            "forbid_tracks": {
+              "const": true
+            },
+            "forbid_vias": {
+              "const": true
+            },
+            "forbid_back_occlusion": {
+              "const": true
+            }
+          }
+        },
+        "thermal": {
+          "type": "object",
+          "required": [
+            "island",
+            "slot",
+            "bridge",
+            "island_copper"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "island": {
+              "$ref": "#/$defs/rect"
+            },
+            "slot": {
+              "type": "object",
+              "required": [
+                "x1_mm",
+                "x2_mm",
+                "y1_mm",
+                "y2_mm",
+                "width_mm"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "x1_mm": {
+                  "type": "number"
+                },
+                "x2_mm": {
+                  "type": "number"
+                },
+                "y1_mm": {
+                  "type": "number"
+                },
+                "y2_mm": {
+                  "type": "number"
+                },
+                "width_mm": {
+                  "type": "number"
+                }
+              }
+            },
+            "bridge": {
+              "$ref": "#/$defs/rect"
+            },
+            "island_copper": {
+              "const": "no_large_area"
+            }
+          }
+        }
+      }
+    },
+    "clearance_rules": {
+      "type": "object",
+      "required": [
+        "component_courtyard_gap_mm",
+        "mounting_hole_component_gap_mm",
+        "edge_clearance_mm"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "component_courtyard_gap_mm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mounting_hole_component_gap_mm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "edge_clearance_mm": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "electrical": {
+      "type": "object",
+      "required": [
+        "power_domains",
+        "nets",
+        "connections",
+        "interfaces",
+        "rules",
+        "firmware_pins"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "power_domains": {
+          "type": "object",
+          "required": [
+            "5V_VBUS",
+            "3V3",
+            "GND"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "5V_VBUS": {
+              "$ref": "#/$defs/power_domain"
+            },
+            "3V3": {
+              "$ref": "#/$defs/power_domain"
+            },
+            "GND": {
+              "$ref": "#/$defs/power_domain"
+            }
+          }
+        },
+        "nets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "kind",
+              "color"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "power",
+                  "ground",
+                  "signal",
+                  "nc",
+                  "test"
+                ]
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              }
+            }
+          }
+        },
+        "connections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "component",
+              "pin",
+              "net"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "component": {
+                "type": "string"
+              },
+              "pin": {
+                "type": "string"
+              },
+              "net": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "interfaces": {
+          "type": "object",
+          "required": [
+            "usb",
+            "i2c0",
+            "uart1",
+            "led",
+            "buttons",
+            "test_points",
+            "power"
+          ],
+          "additionalProperties": true
+        },
+        "rules": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "firmware_pins": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "routing": {
+          "type": "object",
+          "required": [
+            "segments",
+            "vias"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "segments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "net",
+                  "layer",
+                  "width",
+                  "x1",
+                  "y1",
+                  "x2",
+                  "y2"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "net": {
+                    "type": "string"
+                  },
+                  "layer": {
+                    "enum": [
+                      "F.Cu",
+                      "B.Cu"
+                    ]
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0.2
+                  },
+                  "x1": {
+                    "type": "number"
+                  },
+                  "y1": {
+                    "type": "number"
+                  },
+                  "x2": {
+                    "type": "number"
+                  },
+                  "y2": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "vias": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "net",
+                  "x",
+                  "y",
+                  "size",
+                  "drill"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "net": {
+                    "type": "string"
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "size": {
+                    "type": "number",
+                    "minimum": 0.6
+                  },
+                  "drill": {
+                    "type": "number",
+                    "minimum": 0.3
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "mechanical": {
+      "type": "object",
+      "required": [
+        "radar",
+        "sensors",
+        "mounting"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "radar": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "sensors": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "mounting": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "ref",
+          "value",
+          "footprint",
+          "side",
+          "x_mm",
+          "y_mm",
+          "width_mm",
+          "height_mm",
+          "pads"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "footprint": {
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "front",
+              "back"
+            ]
+          },
+          "x_mm": {
+            "type": "number"
+          },
+          "y_mm": {
+            "type": "number"
+          },
+          "width_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "height_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "courtyard_mm": {
+            "type": "number",
+            "minimum": 0
+          },
+          "rotation_deg": {
+            "type": "number"
+          },
+          "silk_ref_at_mm": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "silk_pin_label_y_mm": {
+            "type": "number"
+          },
+          "silk_ref_visible": {
+            "type": "boolean"
+          },
+          "exclude_bom": {
+            "type": "boolean"
+          },
+          "bom_note": {
+            "type": "string"
+          },
+          "pads": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "number",
+                "x_mm",
+                "y_mm",
+                "w_mm",
+                "h_mm"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "number": {
+                  "type": "string"
+                },
+                "x_mm": {
+                  "type": "number"
+                },
+                "y_mm": {
+                  "type": "number"
+                },
+                "w_mm": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "h_mm": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "shape": {
+                  "enum": [
+                    "rect",
+                    "roundrect",
+                    "oval",
+                    "circle"
+                  ]
+                },
+                "hole_mm": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "plated": {
+                  "type": "boolean"
+                },
+                "copper": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "bom": {
+      "type": "object",
+      "required": [
+        "columns",
+        "notes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "firmware": {
+      "type": "object",
+      "required": [
+        "platform",
+        "board",
+        "logger_uart",
+        "api",
+        "update_interval",
+        "i2c",
+        "radar_uart"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "platform": {
+          "type": "string"
+        },
+        "board": {
+          "type": "string"
+        },
+        "logger_uart": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "api": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "update_interval": {
+          "type": "string"
+        },
+        "i2c": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "radar_uart": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    }
+  },
+  "$defs": {
+    "power_domain": {
+      "type": "object",
+      "required": [
+        "nominal_v",
+        "source"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "nominal_v": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    },
+    "rect": {
+      "type": "object",
+      "required": [
+        "x1_mm",
+        "y1_mm",
+        "x2_mm",
+        "y2_mm"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x1_mm": {
+          "type": "number"
+        },
+        "y1_mm": {
+          "type": "number"
+        },
+        "x2_mm": {
+          "type": "number"
+        },
+        "y2_mm": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

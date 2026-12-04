@@ -1,0 +1,40 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Runtime dashboard state / secrets
+dashboard/config.json
+dashboard/*.sqlite3
+dashboard/*.sqlite3-*
+dashboard/*.db
+dashboard/*.log
+dashboard/*.pid
+dashboard/env_menubar
+firmware/esphome/secrets.yaml
+
+# KiCad editor state
+*.kicad_prl
+*.lck
+
+# Build products (keep showcase renders, vector schematic, KiCad sources, and key reports tracked)
+build/*
+!build/kicad/
+!build/kicad/esp32_desk_copilot.kicad_pro
+!build/kicad/esp32_desk_copilot.kicad_sch
+!build/kicad/esp32_desk_copilot.kicad_pcb
+!build/preview_top.png
+!build/preview_bottom.png
+!build/preview_3d.png
+!build/schematic.png
+!build/schematic.pdf
+!build/schematic.svg
+!build/fit_check_1to1.pdf
+!build/BOM.csv
+!build/CPL.csv
+!build/erc.rpt
+!build/drc.rpt
+
+# macOS
+.DS_Store

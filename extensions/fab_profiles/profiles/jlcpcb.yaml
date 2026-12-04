@@ -1,0 +1,202 @@
+profile_name: jlcpcb
+display_name: JLCPCB / LCSC (立创 EDA & 嘉立创 PCBA)
+vendor: JLCPCB
+description: >
+  Optional external fabrication profile for JLCPCB / LCSC SMT assembly.
+  Translates the vendor-neutral SSOT into JLCPCB BOM/CPL CSV schemas,
+  checks JLCPCB 2-layer DFM capability limits, and audits prototype pads
+  against official supplier footprints.
+
+dfm_limits:
+  supported_layers: [2, 4, 6]
+  min_board_mm: [10.0, 10.0]
+  max_board_mm: [400.0, 500.0]
+  min_trace_width_mm: 0.127
+  min_clearance_mm: 0.127
+  min_via_drill_mm: 0.30
+  min_via_diameter_mm: 0.45
+  min_slot_width_mm: 0.80
+  min_edge_clearance_mm: 0.20
+
+bom_format:
+  filename: BOM_JLCPCB.csv
+  columns: ["Comment", "Designator", "Footprint", "LCSC Part #"]
+
+cpl_format:
+  filename: CPL_JLCPCB.csv
+  columns: ["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]
+  side_names:
+    front: Top
+    back: Bottom
+  invert_y: true
+  unit_suffix: mm
+
+parts:
+  U1:
+    mpn: ESP32-C3-MINI-1-N4
+    lcsc: C2838502
+    official_footprint: RF_Module:ESP32-C3-MINI-1
+    expected_pad_count: 62
+    rotation_offset_deg: 0
+    assembly: SMT_EXTENDED
+    notes: "Replace SSOT placeholder pads with official 53+9 LGA footprint in EasyEDA/KiCad before ordering."
+  J1:
+    mpn: TYPE-C-31-M-12
+    lcsc: C165948
+    official_footprint: Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12
+    expected_pad_count: 22
+    rotation_offset_deg: 0
+    assembly: SMT_EXTENDED
+    notes: "Check rear through-hole shield tabs against back-side HLK-LD2410C keepout (X=5..21 mm) or swap to an all-SMD 16P Type-C."
+  U2:
+    mpn: AP2112K-3.3TRG1
+    lcsc: C51118
+    official_footprint: Package_TO_SOT_SMD:SOT-23-5
+    expected_pad_count: 5
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
+    notes: "Verify JEDEC SOT-23-5 pinout and pin-1 orientation in JLCPCB 3D placement preview."
+  SW1:
+    mpn: TS-1187A-B-A-B
+    lcsc: C318884
+    official_footprint: Button_Switch_SMD:SW_SPST_SKQG_WithStem
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
+  SW2:
+    mpn: TS-1187A-B-A-B
+    lcsc: C318884
+    official_footprint: Button_Switch_SMD:SW_SPST_SKQG_WithStem
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
+  R_CC1:
+    mpn: 0603WAF5101T5E
+    lcsc: C23186
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
+  R_CC2:
+    mpn: 0603WAF5101T5E
+    lcsc: C23186
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
+  R_EN:
+    mpn: 0603WAF1002T5E
+    lcsc: C25804
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
+  R_SDA:
+    mpn: 0603WAF4701T5E
+    lcsc: C23162
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
+  R_SCL:
+    mpn: 0603WAF4701T5E
+    lcsc: C23162
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
+  R_LED:
+    mpn: 0603WAF1001T5E
+    lcsc: C21190
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
+  D1:
+    mpn: KT-0603G
+    lcsc: C72043
+    official_footprint: LED_SMD:LED_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 180
+    assembly: SMT_BASIC
+    notes: "Verify LED cathode orientation in JLCPCB placement viewer before checkout."
+  C_EN:
+    mpn: CL10A105KB8NNNC
+    lcsc: C15849
+    official_footprint: Capacitor_SMD:C_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
+  C_ESP:
+    mpn: CC0603KRX7R9BB104
+    lcsc: C14663
+    official_footprint: Capacitor_SMD:C_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
+  C_VBUS:
+    mpn: CL21A226MAQNNNE
+    lcsc: C45783
+    official_footprint: Capacitor_SMD:C_0805_2012Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
+  C_3V3:
+    mpn: CL21A106KAYNNNE
+    lcsc: C15850
+    official_footprint: Capacitor_SMD:C_0805_2012Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
+  TP_U0RX:
+    mpn: PCB-TEST-PAD
+    lcsc: ""
+    official_footprint: TestPoint:TestPoint_Pad_D1.5mm
+    expected_pad_count: 1
+    rotation_offset_deg: 0
+    assembly: DNP
+  TP_U0TX:
+    mpn: PCB-TEST-PAD
+    lcsc: ""
+    official_footprint: TestPoint:TestPoint_Pad_D1.5mm
+    expected_pad_count: 1
+    rotation_offset_deg: 0
+    assembly: DNP
+  J2:
+    mpn: 2.54mm-1x5P-Header
+    lcsc: ""
+    official_footprint: Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical
+    expected_pad_count: 5
+    rotation_offset_deg: 0
+    assembly: THT_HAND
+    notes: "Single-side Top SMT only (Economic PCBA friendly); solder J2 on bottom side by hand."
+  U3:
+    mpn: AHT20
+    lcsc: C2757850
+    official_footprint: Sensor:ASAIR_AHT20_SMD-6_3.0x3.0mm
+    expected_pad_count: 6
+    rotation_offset_deg: 0
+    assembly: SMT_EXTENDED
+    notes: "Verify ASAIR AHT20 3.0x3.0 mm pad pitch before ordering."
+  C_AHT20:
+    mpn: CC0603KRX7R9BB104
+    lcsc: C14663
+    official_footprint: Capacitor_SMD:C_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
+  U4:
+    mpn: BMP280
+    lcsc: C83291
+    official_footprint: Package_LGA:Bosch_LGA-8_2x2.5mm_P0.65mm_ClockwisePinNumbering
+    expected_pad_count: 8
+    rotation_offset_deg: 0
+    assembly: SMT_EXTENDED
+    notes: "Replace prototype pad coordinates with official Bosch LGA-8 2.0x2.5 mm P0.65 mm footprint."
+  C_BMP280:
+    mpn: CC0603KRX7R9BB104
+    lcsc: C14663
+    official_footprint: Capacitor_SMD:C_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
