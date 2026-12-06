@@ -1,0 +1,198 @@
+profile_name: pcbway
+display_name: PCBWay (2-Layer Standard PCB + Turnkey SMT PCBA)
+vendor: PCBWay
+description: >
+  External fabrication profile for PCBWay 2-layer PCB fabrication and SMT
+  assembly. Emits grouped PCBWay BOM (Item #, Designator, Qty, MPN, Package,
+  Value, Notes) and Pick-and-Place Centroid CSV alongside 2-layer DFM checks.
+
+dfm_limits:
+  supported_layers: [2, 4, 6]
+  min_board_mm: [10.0, 10.0]
+  max_board_mm: [400.0, 500.0]
+  min_trace_width_mm: 0.127
+  min_clearance_mm: 0.127
+  min_via_drill_mm: 0.30
+  min_via_diameter_mm: 0.45
+  min_slot_width_mm: 0.80
+  min_edge_clearance_mm: 0.25
+
+bom_format:
+  filename: BOM_PCBWAY.csv
+  columns: ["Item #", "Designator", "Qty", "MPN", "Footprint", "Value", "Assembly", "Notes"]
+  fields: [item, designator, qty, mpn, official_footprint_short, value, assembly, notes]
+  group_by: [mpn, official_footprint_short, value, assembly]
+  exclude_assembly: [DNP]
+
+cpl_format:
+  filename: CPL_PCBWAY.csv
+  columns: ["Designator", "Footprint", "Mid X", "Mid Y", "Layer", "Rotation"]
+  fields: [designator, official_footprint_short, x, y, layer, rotation]
+  exclude_assembly: [DNP, THT_HAND]
+  side_names:
+    front: T
+    back: B
+  invert_y: true
+  unit_suffix: ""
+
+parts:
+  U1:
+    mpn: ESP32-C3-MINI-1-N4
+    official_footprint: RF_Module:ESP32-C3-MINI-1
+    expected_pad_count: 61
+    rotation_offset_deg: 0
+    assembly: SMT
+    notes: "Official Espressif 53+9 LGA (Rev C verified). Verify pin-1 orientation in PCBWay PCBA check."
+  J1:
+    mpn: USB4110-GF-A
+    official_footprint: Connector_USB:USB_C_Receptacle_GCT_USB4110
+    expected_pad_count: 22
+    rotation_offset_deg: 0
+    assembly: SMT
+    notes: "All-SMD 16P Type-C (GCT USB4110-GF-A). Zero rear THT tabs."
+  U2:
+    mpn: AP2112K-3.3TRG1
+    official_footprint: Package_TO_SOT_SMD:SOT-23-5
+    expected_pad_count: 5
+    rotation_offset_deg: 0
+    assembly: SMT
+  SW1:
+    mpn: B3U-1000P
+    official_footprint: Button_Switch_SMD:SW_SPST_B3U-1000P
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT
+  SW2:
+    mpn: B3U-1000P
+    official_footprint: Button_Switch_SMD:SW_SPST_B3U-1000P
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT
+  R_CC1:
+    mpn: RC0603FR-075K1L
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT
+  R_CC2:
+    mpn: RC0603FR-075K1L
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT
+  R_EN:
+    mpn: RC0603FR-0710KL
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT
+  R_GPIO2:
+    mpn: RC0603FR-0710KL
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT
+  R_GPIO8:
+    mpn: RC0603FR-0710KL
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT
+  R_SDA:
+    mpn: RC0603FR-074K7L
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT
+  R_SCL:
+    mpn: RC0603FR-074K7L
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT
+  R_LED:
+    mpn: RC0603FR-071KL
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT
+  D1:
+    mpn: APT1608CGCK
+    official_footprint: LED_SMD:LED_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT
+    notes: "Verify cathode polarity (pin 1 = K) before reflow."
+  C_EN:
+    mpn: CL10A105KB8NNNC
+    official_footprint: Capacitor_SMD:C_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT
+  C_ESP:
+    mpn: CC0603KRX7R9BB104
+    official_footprint: Capacitor_SMD:C_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT
+  C_VBUS:
+    mpn: CL21A226MAQNNNE
+    official_footprint: Capacitor_SMD:C_0805_2012Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT
+  C_3V3:
+    mpn: CL21A106KAYNNNE
+    official_footprint: Capacitor_SMD:C_0805_2012Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT
+  C_RADAR:
+    mpn: CL21A106KAYNNNE
+    official_footprint: Capacitor_SMD:C_0805_2012Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT
+  TP_U0RX:
+    mpn: PCB-TEST-PAD
+    official_footprint: TestPoint:TestPoint_Pad_D1.5mm
+    expected_pad_count: 1
+    rotation_offset_deg: 0
+    assembly: DNP
+  TP_U0TX:
+    mpn: PCB-TEST-PAD
+    official_footprint: TestPoint:TestPoint_Pad_D1.5mm
+    expected_pad_count: 1
+    rotation_offset_deg: 0
+    assembly: DNP
+  J2:
+    mpn: HDR-1x5P-2.54MM-FEMALE
+    official_footprint: Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical
+    expected_pad_count: 5
+    rotation_offset_deg: 0
+    assembly: THT_HAND
+    notes: "Hand-solder on bottom side (left-to-right TX/RX/OUT/GND/5V in back view)."
+  U3:
+    mpn: AHT20
+    official_footprint: Sensor:ASAIR_AHT20_SMD-6_3.0x3.0mm
+    expected_pad_count: 6
+    rotation_offset_deg: 0
+    assembly: SMT
+  C_AHT20:
+    mpn: CC0603KRX7R9BB104
+    official_footprint: Capacitor_SMD:C_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT
+  U4:
+    mpn: BMP280
+    official_footprint: Package_LGA:Bosch_LGA-8_2x2.5mm_P0.65mm_ClockwisePinNumbering
+    expected_pad_count: 8
+    rotation_offset_deg: 0
+    assembly: SMT
+  C_BMP280:
+    mpn: CC0603KRX7R9BB104
+    official_footprint: Capacitor_SMD:C_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT

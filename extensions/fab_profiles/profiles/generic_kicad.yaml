@@ -20,10 +20,12 @@ dfm_limits:
 bom_format:
   filename: BOM_GENERIC.csv
   columns: [Designator, Qty, Value, MPN, Footprint, Official_Footprint, Side, Assembly, Notes]
+  fields: [designator, qty, value, mpn, footprint, official_footprint, side, assembly, notes]
 
 cpl_format:
   filename: CPL_GENERIC.csv
   columns: [Designator, Value, Package, PosX_mm, PosY_mm, Rotation_deg, Side]
+  fields: [designator, value, official_footprint_short, x, y, rotation, layer]
   side_names:
     front: top
     back: bottom
@@ -73,6 +75,18 @@ parts:
     official_footprint: Resistor_SMD:R_0603_1608Metric
     expected_pad_count: 2
     assembly: SMT
+  R_GPIO2:
+    mpn: "RES-0603-10k-1%"
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    assembly: SMT
+    notes: "ESP32-C3 GPIO2 strapping pull-up to 3V3."
+  R_GPIO8:
+    mpn: "RES-0603-10k-1%"
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    assembly: SMT
+    notes: "ESP32-C3 GPIO8 strapping pull-up to 3V3 (required for USB Download Boot)."
   R_SDA:
     mpn: "RES-0603-4.7k-1%"
     official_footprint: Resistor_SMD:R_0603_1608Metric
@@ -113,6 +127,12 @@ parts:
     official_footprint: Capacitor_SMD:C_0805_2012Metric
     expected_pad_count: 2
     assembly: SMT
+  C_RADAR:
+    mpn: "CAP-0805-10uF-10V-X5R"
+    official_footprint: Capacitor_SMD:C_0805_2012Metric
+    expected_pad_count: 2
+    assembly: SMT
+    notes: "Local 5V_VBUS decoupling next to J2 HLK-LD2410C header."
   TP_U0RX:
     mpn: "PCB-PAD-D1.5MM"
     official_footprint: TestPoint:TestPoint_Pad_D1.5mm
@@ -128,7 +148,7 @@ parts:
     official_footprint: Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical
     expected_pad_count: 5
     assembly: THT_HAND
-    notes: "Back-side 1x5P 2.54 mm header for HLK-LD2410C (TX/RX/OUT/GND/5V)."
+    notes: "Back-side 1x5P 2.54 mm header (left-to-right TX/RX/OUT/GND/5V in back view so HLK-LD2410C plugs in with antenna outward)."
   U3:
     mpn: AHT20
     official_footprint: Sensor:ASAIR_AHT20_SMD-6_3.0x3.0mm

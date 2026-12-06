@@ -55,8 +55,6 @@ PCB = KICAD_STEM.with_suffix(".kicad_pcb")
 SCH = KICAD_STEM.with_suffix(".kicad_sch")
 PRO = KICAD_STEM.with_suffix(".kicad_pro")
 
-NET_COLORS = {n["name"]: n["color"] for n in []}
-
 
 def net_table(spec: dict[str, Any]) -> dict[str, int]:
     return {n["name"]: i + 1 for i, n in enumerate(spec["electrical"]["nets"])}
@@ -208,7 +206,7 @@ def pcb_header(spec: dict[str, Any]) -> SNode:
     return SNode([
         "kicad_pcb", SNode(["version", KICAD_PCB_VERSION]), SNode(["generator", q("pcbnew")]), SNode(["generator_version", q("8.0")]),
         SNode(["general", SNode(["thickness", spec["board"]["thickness_mm"]])]),
-        SNode(["paper", q("A4")]), SNode(["title_block", SNode(["title", q(spec["project"]["title"])]), SNode(["date", q("2026-12-02")]), SNode(["rev", q(spec["project"]["revision"])]), SNode(["company", q(spec["project"]["company"])])]),
+        SNode(["paper", q("A4")]), SNode(["title_block", SNode(["title", q(spec["project"]["title"])]), SNode(["date", q("2026-12-06")]), SNode(["rev", q(spec["project"]["revision"])]), SNode(["company", q(spec["project"]["company"])])]),
         lay,
         setup_node(spec),
     ])
@@ -229,7 +227,7 @@ def footprint_node(spec: dict[str, Any], comp: dict[str, Any], nets: dict[str, i
         ("Datasheet", "", fab, True),
         ("Description", comp["bom_note"] if comp.get("bom_note") else comp["value"], fab, True),
     ]:
-        prop = SNode(["property", q(key), q(val), SNode(["at", x, y, 0]), SNode(["layer", layer])])
+        prop = SNode(["property", q(key), q(val), SNode(["at", 0, 0, 0]), SNode(["layer", layer])])
         if hide:
             prop.append(SNode(["hide", "yes"]))
         prop.append(SNode(["uuid", uid()]))
@@ -307,12 +305,16 @@ def footprint_node(spec: dict[str, Any], comp: dict[str, Any], nets: dict[str, i
         _silk_line(-0.18, 0.72, 0.18, 0.72, 0.12)
         _silk_line(-1.52, -0.58, -1.52, 0.58, 0.18)
     elif ref == "J2":
-        # Back-side 1x5P 2.54mm header shroud outline + Pin 1 (TX) indicator
+        # Back-side 1x5P 2.54mm header shroud outline + Pin 1 (TX) indicator.
+        # In back view (mirrored X), TX sits on the left (+5.08 in front coords)
+        # so HLK-LD2410C plugs in directly with its 24 GHz antenna facing outward.
         _silk_line(-6.35, -1.27, 6.35, -1.27, 0.14)
         _silk_line(-6.35, 1.27, 6.35, 1.27, 0.14)
         _silk_line(-6.35, -1.27, -6.35, 1.27, 0.14)
         _silk_line(6.35, -1.27, 6.35, 1.27, 0.14)
-        _silk_dot(-6.75, -1.1, 0.2)
+        tx_pad = next((p for p in comp["pads"] if str(p["number"]) == "TX"), None)
+        dot_x = 6.75 if (tx_pad and float(tx_pad["x_mm"]) > 0) else -6.75
+        _silk_dot(dot_x, -1.1, 0.2)
     elif ref.startswith(("R_", "C_")):
         # Clean IPC-style top/bottom silkscreen bars between the two SMD pads
         bar_x = 0.22 if w <= 2.6 else 0.26
@@ -501,6 +503,16 @@ def zone_nodes(spec: dict[str, Any], nets: dict[str, int]) -> list[SNode]:
     ant = spec["keepouts"]["antenna"]
     th = spec["keepouts"]["thermal"]
     island = th["island"]
+    u3 = component_by_ref(spec)["U3"]
+    u3x, u3y = float(u3["x_mm"]), float(u3["y_mm"])
+    # ASAIR AHT20 datasheet: keep bottom center of the 3.0x3.0 mm sensor body
+    # free of traces/vias/copper between the left (x=-1.25) and right (x=+1.25) pads.
+    aht_keepout = [
+        (round(u3x - 0.72, 3), round(u3y - 1.2, 3)),
+        (round(u3x + 0.72, 3), round(u3y - 1.2, 3)),
+        (round(u3x + 0.72, 3), round(u3y + 1.2, 3)),
+        (round(u3x - 0.72, 3), round(u3y + 1.2, 3)),
+    ]
     keepouts = [
         _keepout("ANTENNA_KEEPOUT", [
             (ant["x1_mm"], ant["y1_mm"]), (ant["x2_mm"], ant["y1_mm"]),
@@ -514,6 +526,7 @@ def zone_nodes(spec: dict[str, Any], nets: dict[str, int]) -> list[SNode]:
             (island["x1_mm"], island["y1_mm"]), (island["x2_mm"], island["y1_mm"]),
             (island["x2_mm"], island["y2_mm"]), (island["x1_mm"], island["y2_mm"]),
         ], ["F.Cu", "B.Cu"], tracks=False, vias=False, copperpour=True),
+        _keepout("AHT20_BODY_KEEPOUT", aht_keepout, ["F.Cu"], tracks=True, vias=True, copperpour=True, pads=False),
     ]
     return [
         # Both outer layers carry GND copper in the allowed central area.
@@ -533,10 +546,25 @@ def trace_nodes(spec: dict[str, Any], nets: dict[str, int], connections: dict[tu
     """
     routing = spec.get("electrical", {}).get("routing", {})
     authoring = os.environ.get("ROUTING_AUTHORING") == "1"
+    if authoring:
+        # Preserve fixed GND thermal/stitching vias during Specctra DSN authoring
+        # so the autorouter treats them as ground tie-downs and routes around them.
+        out: list[SNode] = []
+        for via in routing.get("vias", []):
+            if str(via["net"]) != "GND":
+                continue
+            out.append(SNode([
+                "via",
+                SNode(["at", float(via["x"]), float(via["y"])]),
+                SNode(["size", float(via.get("size", 0.6))]),
+                SNode(["drill", float(via.get("drill", 0.3))]),
+                SNode(["layers", q("F.Cu"), q("B.Cu")]),
+                SNode(["net", nets["GND"]]),
+                SNode(["uuid", uid()]),
+            ]))
+        return out
     if not routing.get("segments"):
-        if not authoring:
-            raise ValueError("electrical.routing.segments is empty; refusing to emit an unrouted PCB")
-        return []
+        raise ValueError("electrical.routing.segments is empty; refusing to emit an unrouted PCB")
     out: list[SNode] = []
     for seg in routing.get("segments", []):
         net = str(seg["net"])
@@ -645,7 +673,7 @@ def export_fabrication_outputs(cli: Path) -> None:
     r_g = run_kicad_cli(
         cli, "pcb", "export", "gerbers",
         "--output", str(gerber_dir) + "/",
-        "--layers", "F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts",
+        "--layers", "F.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,Edge.Cuts",
         str(PCB),
     )
     if r_g.returncode != 0:

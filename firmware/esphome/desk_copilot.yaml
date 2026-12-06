@@ -14,6 +14,7 @@ substitutions:
   pin_usb_dp: GPIO19
   pin_gpio2_reserved: GPIO2
   pin_gpio8_reserved: GPIO8
+  dashboard_ingest_url: !secret dashboard_ingest_url
 
 esphome:
   name: esp32-desk-copilot
@@ -52,42 +53,51 @@ i2c:
   frequency: 100kHz
 
 sensor:
-  - platform: aht20
+  - platform: aht10
+    variant: AHT20
     address: 0x38
+    update_interval: 30s
     temperature:
       name: "AHT20 Temperature"
       id: aht20_temperature
       accuracy_decimals: 2
-      update_interval: 30s
     humidity:
       name: "AHT20 Humidity"
       id: aht20_humidity
       accuracy_decimals: 2
-      update_interval: 30s
   - platform: bmp280_i2c
     address: 0x77
+    update_interval: 30s
     temperature:
       name: "BMP280 Temperature"
       id: bmp280_temperature
       accuracy_decimals: 2
-      update_interval: 30s
     pressure:
       name: "BMP280 Pressure"
       id: bmp280_pressure
       accuracy_decimals: 1
-      update_interval: 30s
   - platform: ld2410
     moving_distance:
       name: "Radar Moving Distance"
+      filters:
+        - throttle: 1s
     still_distance:
       name: "Radar Still Distance"
+      filters:
+        - throttle: 1s
     detection_distance:
       name: "Radar Detection Distance"
       id: radar_distance
+      filters:
+        - throttle: 1s
     moving_energy:
       name: "Radar Moving Energy"
+      filters:
+        - throttle: 1s
     still_energy:
       name: "Radar Still Energy"
+      filters:
+        - throttle: 1s
 
 
 # HLK-LD2410C: J2 TX/RX/OUT/GND/5V. OUT is GPIO10.
@@ -99,19 +109,20 @@ uart:
     parity: NONE
     stop_bits: 1
     data_bits: 8
-    debug:
-      direction: RX
-      dummy_receiver: false
+    # Uncomment debug only during bench bring-up; 256000 baud binary frames flood USB logs.
+    # debug:
+    #   direction: RX
+    #   dummy_receiver: false
 
 ld2410:
   uart_id: radar_uart
   id: radar
-  throttle: 1s
 
 binary_sensor:
   - platform: ld2410
     has_target:
       name: "Radar Presence"
+      id: radar_presence
     has_moving_target:
       name: "Radar Moving Target"
     has_still_target:
@@ -145,8 +156,56 @@ text_sensor:
   - platform: template
     name: "Firmware Build"
     lambda: |-
-      return {"esp32_desk_copilot B"};
+      return {"esp32_desk_copilot C"};
     update_interval: never
+
+# Optional local dashboard telemetry push (POST /api/ingest).
+# Keep the placeholder dashboard_ingest_url in secrets.yaml to stay Home-Assistant-only.
+http_request:
+  timeout: 5s
+  verify_ssl: false
+
+interval:
+  - interval: 30s
+    then:
+      - if:
+          condition:
+            lambda: |-
+              const std::string url = "${dashboard_ingest_url}";
+              return !url.empty() &&
+                     url.rfind("http://your-dashboard-host", 0) != 0 &&
+                     !isnan(id(aht20_temperature).state) &&
+                     !isnan(id(aht20_humidity).state) &&
+                     !isnan(id(bmp280_pressure).state);
+          then:
+            - http_request.post:
+                url: "${dashboard_ingest_url}"
+                request_headers:
+                  Content-Type: application/json
+                body: !lambda |-
+                  char buf[220];
+                  const bool has_dist = !isnan(id(radar_distance).state);
+                  if (has_dist) {
+                    snprintf(
+                      buf, sizeof(buf),
+                      "{\"temp\":%.2f,\"humi\":%.2f,\"pres\":%.2f,\"presence\":%s,\"distance_cm\":%.1f}",
+                      id(aht20_temperature).state,
+                      id(aht20_humidity).state,
+                      id(bmp280_pressure).state,
+                      id(radar_presence).state ? "true" : "false",
+                      id(radar_distance).state
+                    );
+                  } else {
+                    snprintf(
+                      buf, sizeof(buf),
+                      "{\"temp\":%.2f,\"humi\":%.2f,\"pres\":%.2f,\"presence\":%s}",
+                      id(aht20_temperature).state,
+                      id(aht20_humidity).state,
+                      id(bmp280_pressure).state,
+                      id(radar_presence).state ? "true" : "false"
+                    );
+                  }
+                  return std::string(buf);
 
 # Test pads on the front side. These pins remain reserved for U0RX/U0TX.
 # TP_U0RX = GPIO20 (USB Serial/JTAG RX)
@@ -155,4 +214,4 @@ text_sensor:
 # Interface map from spec/hardware.yaml:
 # USB D- = GPIO18, USB D+ = GPIO19
 # I2C0 addresses: AHT20 0x38, BMP280 0x77 (CSB/SDO tied high)
-# GPIO2 and GPIO8 are intentionally not connected.
+# GPIO2 and GPIO8 are reserved strapping pins (pulled HIGH via 10k to 3V3).

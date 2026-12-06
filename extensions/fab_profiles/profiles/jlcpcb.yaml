@@ -21,10 +21,15 @@ dfm_limits:
 bom_format:
   filename: BOM_JLCPCB.csv
   columns: ["Comment", "Designator", "Footprint", "LCSC Part #"]
+  fields: [value, designator, official_footprint_short, lcsc]
+  group_by: [value, official_footprint_short, lcsc]
+  exclude_assembly: [DNP, THT_HAND]
 
 cpl_format:
   filename: CPL_JLCPCB.csv
   columns: ["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]
+  fields: [designator, x, y, layer, rotation]
+  exclude_assembly: [DNP, THT_HAND]
   side_names:
     front: Top
     back: Bottom
@@ -39,15 +44,15 @@ parts:
     expected_pad_count: 61
     rotation_offset_deg: 0
     assembly: SMT_EXTENDED
-    notes: "Official Espressif 53+9 LGA footprint (61 pads, Rev B verified)."
+    notes: "Official Espressif 53+9 LGA footprint (61 pads, Rev C verified). Verify orientation in JLCPCB 3D placement preview."
   J1:
     mpn: USB4110-GF-A
-    lcsc: C2988369
+    lcsc: C5143397
     official_footprint: Connector_USB:USB_C_Receptacle_GCT_USB4110
     expected_pad_count: 22
     rotation_offset_deg: 0
     assembly: SMT_EXTENDED
-    notes: "All-SMD 16P Type-C (GCT USB4110); zero rear THT tabs so back-side HLK-LD2410C stays unobstructed."
+    notes: "All-SMD 16P Type-C (GCT USB4110-GF-A, LCSC C5143397); zero rear THT tabs. Verify orientation in JLCPCB 3D preview."
   U2:
     mpn: AP2112K-3.3TRG1
     lcsc: C51118
@@ -55,17 +60,17 @@ parts:
     expected_pad_count: 5
     rotation_offset_deg: 0
     assembly: SMT_BASIC
-    notes: "Official JEDEC MO-178 SOT-23-5 footprint (Rev B verified)."
+    notes: "Official JEDEC MO-178 SOT-23-5 footprint (Rev C verified). Verify pin-1 orientation in JLCPCB 3D preview."
   SW1:
     mpn: B3U-1000P
-    lcsc: C439121
+    lcsc: C231329
     official_footprint: Button_Switch_SMD:SW_SPST_B3U-1000P
     expected_pad_count: 2
     rotation_offset_deg: 0
     assembly: SMT_EXTENDED
   SW2:
     mpn: B3U-1000P
-    lcsc: C439121
+    lcsc: C231329
     official_footprint: Button_Switch_SMD:SW_SPST_B3U-1000P
     expected_pad_count: 2
     rotation_offset_deg: 0
@@ -91,6 +96,22 @@ parts:
     expected_pad_count: 2
     rotation_offset_deg: 0
     assembly: SMT_BASIC
+  R_GPIO2:
+    mpn: 0603WAF1002T5E
+    lcsc: C25804
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
+    notes: "ESP32-C3 GPIO2 strapping pull-up to 3V3."
+  R_GPIO8:
+    mpn: 0603WAF1002T5E
+    lcsc: C25804
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
+    notes: "ESP32-C3 GPIO8 strapping pull-up to 3V3 (required for reliable USB Download Boot)."
   R_SDA:
     mpn: 0603WAF4701T5E
     lcsc: C23162
@@ -148,6 +169,14 @@ parts:
     expected_pad_count: 2
     rotation_offset_deg: 0
     assembly: SMT_BASIC
+  C_RADAR:
+    mpn: CL21A106KAYNNNE
+    lcsc: C15850
+    official_footprint: Capacitor_SMD:C_0805_2012Metric
+    expected_pad_count: 2
+    rotation_offset_deg: 0
+    assembly: SMT_BASIC
+    notes: "Local 5V_VBUS decoupling next to J2 HLK-LD2410C header."
   TP_U0RX:
     mpn: PCB-TEST-PAD
     lcsc: ""
@@ -177,7 +206,7 @@ parts:
     expected_pad_count: 6
     rotation_offset_deg: 0
     assembly: SMT_EXTENDED
-    notes: "Official ASAIR AHT20 3.0x3.0 mm SMD-6 (Rev B verified)."
+    notes: "Official ASAIR AHT20 3.0x3.0 mm SMD-6 (Rev C verified). Verify pin-1 orientation in JLCPCB 3D preview."
   C_AHT20:
     mpn: CC0603KRX7R9BB104
     lcsc: C14663
@@ -192,7 +221,7 @@ parts:
     expected_pad_count: 8
     rotation_offset_deg: 0
     assembly: SMT_EXTENDED
-    notes: "Official Bosch LGA-8 2.0x2.5 mm P0.65 mm footprint (Rev B verified)."
+    notes: "Official Bosch LGA-8 2.0x2.5 mm P0.65 mm footprint (Rev C verified). Verify pin-1 orientation in JLCPCB 3D preview."
   C_BMP280:
     mpn: CC0603KRX7R9BB104
     lcsc: C14663

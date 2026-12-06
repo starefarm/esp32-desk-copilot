@@ -35,9 +35,9 @@ Open-source hardware projects routinely suffer from four structural failure mode
    In traditional hardware repos, the schematic, PCB layout, firmware pin definitions, README pinout/BOM tables, and host software live in disconnected silos. Change one GPIO and miss one file, and the board comes back broken.
    Here, [`spec/hardware.yaml`](spec/hardware.yaml) is the sole authority. One change regenerates everything, and `pytest` enforces **zero drift across SSOT ↔ Schematic Netlist ↔ PCB Pads ↔ ESPHome YAML ↔ `pins_config.h` ↔ Bilingual READMEs**.
 2. **Turning Tribal Hardware Wisdom Into Executable Tests**
-   RF antenna copper keepout (`Y = 0..6 mm`), thermal isolation (2.0 mm U-slot + 4.0 mm bridge keeping heat away from AHT20/BMP280), ESP32-C3 boot strapping protection (`GPIO2`/`GPIO8` forced NC), independent dual 5.1 kΩ USB-C CC resistors, and 3D clearance between the back-side mmWave radar, M2 nuts, and front through-hole pins — every invariant is enforced by **46 `pytest` checks + strict KiCad ERC & DRC**, blocking regressions on every PR.
+   RF antenna copper keepout (`Y = 0..6 mm`), thermal isolation (2.0 mm U-slot + 4.0 mm bridge keeping heat away from AHT20/BMP280, plus zero traces under the AHT20 body), ESP32-C3 boot strapping protection (`GPIO2`/`GPIO8` pulled HIGH via dedicated 10 kΩ resistors with no peripherals), independent dual 5.1 kΩ USB-C CC resistors, decoupling proximity + thermal/GND stitching vias, and 3D clearance between the back-side mmWave radar, M2 nuts, and front through-hole pins — every invariant is enforced by **52 `pytest` checks + strict KiCad ERC & DRC + live `esphome config` CI**, blocking regressions on every PR.
 3. **Vendor-Neutral Core + Pluggable Fab Extensions**
-   Not everyone orders from the same PCB fab or distributor. The core design stays 100% vendor-neutral, while fab-specific DFM capability checks, official footprint audits, part numbers, and BOM/CPL schemas live cleanly in external profiles under [`extensions/fab_profiles/`](extensions/fab_profiles/README.md) (`generic_kicad`, `jlcpcb`, or your own YAML).
+   Not everyone orders from the same PCB fab or distributor. The core design stays 100% vendor-neutral, while fab-specific DFM capability checks, official footprint audits, part numbers, and schema-driven BOM/CPL exports live cleanly in external profiles under [`extensions/fab_profiles/`](extensions/fab_profiles/README.md) (`generic_kicad`, `jlcpcb`, `pcbway`, `oshpark`, or your own custom YAML).
 4. **Human + AI-Agent Verifiable Hardware Collaboration**
    With [`AGENTS.md`](AGENTS.md), JSON Schema validation, offline deterministic builds, and strict KiCad ERC/DRC gates, both human engineers and AI coding agents can safely iterate on hardware through inspectable PR diffs instead of fragile GUI clicking.
 
@@ -47,7 +47,7 @@ Open-source hardware projects routinely suffer from four structural failure mode
 
 ## Graphical Schematic
 
-The A3 multi-block schematic is generated directly from the SSOT by [`generators/schematic_gen.py`](generators/schematic_gen.py) with self-contained embedded `lib_symbols` (opens cleanly in KiCad 8 and KiCad 10 with zero external library dependencies), passing strict ERC (**0 violations**) and **103 / 103 active pin netlist equivalence** against both the SSOT and PCB. Vector exports: [`build/schematic.pdf`](build/schematic.pdf) · [`build/schematic.svg`](build/schematic.svg).
+The A3 multi-block schematic is generated directly from the SSOT by [`generators/schematic_gen.py`](generators/schematic_gen.py) with self-contained embedded `lib_symbols` (opens cleanly in KiCad 8 and KiCad 10 with zero external library dependencies), passing strict ERC (**0 violations**) and **111 / 111 active pin netlist equivalence** against both the SSOT and PCB. Vector exports: [`build/schematic.pdf`](build/schematic.pdf) · [`build/schematic.svg`](build/schematic.svg).
 
 ![Graphical Schematic](build/schematic.png)
 
@@ -61,45 +61,48 @@ flowchart LR
     SSOT --> FW["generators/firmware_gen.py<br/>ESPHome YAML · pins_config.h"]
     SSOT --> DOCS["generators/docs_gen.py<br/>README.md & README.zh-CN.md"]
 
-    SCH --> TEST["pytest (46 checks) + KiCad CI<br/>Schema · ERC · Netlist · DRC · Geometry · Privacy · Dashboard"]
+    SCH --> TEST["pytest (52 checks) + KiCad CI + ESPHome CI<br/>Schema · ERC · Netlist · DRC · Geometry · Privacy · Dashboard"]
     PCB --> TEST
     FW --> TEST
     DOCS --> TEST
 
-    SSOT -. "Optional External Extension" .-> EXT["extensions/fab_profiles/<br/>generic_kicad.yaml · jlcpcb.yaml · custom.yaml"]
+    SSOT -. "Optional External Extension" .-> EXT["extensions/fab_profiles/<br/>generic_kicad · jlcpcb · pcbway · oshpark · custom.yaml"]
     EXT --> FAB["DFM Audit · Footprint Precision Gate<br/>Vendor BOM & CPL Export"]
 ```
 
-## Verification Status (Rev B / v1.1.0)
+## Verification Status (Rev C / v1.2.0)
 
 | Gate | Status | Details |
 |---|---|---|
-| `pytest -v tests` | **46 / 46 PASS** | Schema, electrical rules (incl. crossed J2 UART), 6-way zero-drift, mechanical/RF/thermal keepouts, ERC/netlist, privacy hygiene, dashboard integration, fab extensions |
+| `pytest -v tests` | **52 / 52 PASS** | Schema, electrical rules (strapping pull-ups, crossed J2 UART, decoupling proximity, AHT20 keepout, GND stitching vias), 6-way zero-drift, mechanical/RF/thermal keepouts, ERC/netlist, privacy hygiene, dashboard + simulator integration, schema-driven fab extensions |
 | KiCad ERC (`--severity-all`) | **0 violations** | Full graphical A3 schematic with official 53-pin ESP32-C3-MINI-1, GCT USB4110, AHT20, BMP280, AP2112K-3.3 (`build/erc.rpt`) |
-| Schematic ↔ SSOT ↔ PCB Netlist | **103 / 103 exact match** | Verified pin-for-pin via `kicad-cli sch export netlist` across 116 SSOT pad connections |
-| KiCad DRC (`--severity-all`) | **0 violations / 0 unconnected** | 241 routed copper segments + 25 vias + dual-layer GND pours, KiCad 8 & 10 compatible (`build/drc.rpt`) |
-| Fab DFM & Footprint Audit | **`order_ready: true` (0 reviews)** | Both `generic_kicad` and `jlcpcb` profiles pass all 8 DFM checks + official footprint verification |
+| Schematic ↔ SSOT ↔ PCB Netlist | **111 / 111 exact match** | Verified pin-for-pin via `kicad-cli sch export netlist` across 122 SSOT pad connections |
+| KiCad DRC (`--severity-all`) | **0 violations / 0 unconnected** | 309 routed copper segments + 52 vias (18 GND thermal/stitching vias) + dual-layer GND pours, KiCad 8 & 10 compatible (`build/drc.rpt`) |
+| ESPHome Firmware Config | **`esphome config` PASS** | Validated against ESPHome CLI (`aht10` variant `AHT20`, `bmp280_i2c`, `ld2410` with per-sensor throttle filters, `USB_SERIAL_JTAG`, optional `http_request` push to local dashboard) |
+| Fab DFM & Footprint Audit | **`order_ready: true` (0 reviews)** | `generic_kicad`, `jlcpcb`, `pcbway`, and `oshpark` all pass 8/8 DFM checks + verified footprints + corrected LCSC part numbers (`C5143397`, `C231329`) + bundled Gerbers (`F.Paste`/`B.Paste`) |
 | `make check-drift` | **Clean** | Auto-generated Pinout & BOM tables in both `README.md` and `README.zh-CN.md` stay synced with SSOT |
-| GitHub Actions CI | **PASS (KiCad 8.0 + Python)** | Python verification job + official `kicad/kicad:8.0` container job (ERC, zone fill, DRC, Gerbers, CPL, schematic PDF/SVG) |
+| GitHub Actions CI | **PASS (KiCad 8.0 + Python + ESPHome)** | Python test job + `kicad/kicad:8.0` container job (ERC, zone fill, DRC, Gerbers+Paste, CPL, schematic PDF/SVG) + `esphome config` firmware job |
 
-Detailed logs: [`docs/REVB_RELEASE.md`](docs/REVB_RELEASE.md) · [`docs/PHASE3_PROGRESS.md`](docs/PHASE3_PROGRESS.md) · [`docs/PHASE4_PROGRESS.md`](docs/PHASE4_PROGRESS.md).
+Detailed logs: [`docs/REVC_RELEASE.md`](docs/REVC_RELEASE.md) · [`docs/REVB_RELEASE.md`](docs/REVB_RELEASE.md) · [`docs/PHASE3_PROGRESS.md`](docs/PHASE3_PROGRESS.md) · [`docs/PHASE4_PROGRESS.md`](docs/PHASE4_PROGRESS.md).
 
 ## Pluggable Fabrication Extensions (Optional)
 
 Because different makers use different PCB fabs (OSH Park, PCBWay, Eurocircuits, JLCPCB/LCSC, or in-house SMT), all fab-specific logic lives outside the core in [`extensions/fab_profiles/`](extensions/fab_profiles/README.md):
 
 ```bash
-# Vendor-neutral export (OSH Park / PCBWay / Eurocircuits / DigiKey & Mouser)
+# Vendor-neutral export (Eurocircuits / DigiKey & Mouser / local SMT)
 make fab PROFILE=generic_kicad
 
-# Optional: JLCPCB / LCSC PCBA export (BOM_JLCPCB.csv, CPL_JLCPCB.csv, DFM_AUDIT.md)
+# Built-in fab profiles: JLCPCB/LCSC, PCBWay, or OSH Park (each bundles BOM + CPL + Gerbers+Paste + DFM_AUDIT.md)
 make fab PROFILE=jlcpcb
+make fab PROFILE=pcbway
+make fab PROFILE=oshpark
 
-# Or supply your own custom fab YAML profile
+# Or supply your own schema-driven custom fab YAML profile
 .venv/bin/python extensions/fab_profiles/exporter.py --profile /path/to/custom_fab.yaml
 ```
 
-Every run writes a `DFM_AUDIT.md` and `fab_manifest.json` checking both 2-layer DFM capability limits and **official footprint precision** — in **Rev B**, all components use verified datasheet land patterns and pass with **`order_ready: true`**.
+Every run writes a `DFM_AUDIT.md` and `fab_manifest.json` checking both 2-layer DFM capability limits and **official footprint precision** — in **Rev C**, all components use verified datasheet land patterns, corrected LCSC part numbers, and stencil paste layers, passing with **`order_ready: true`**.
 
 ## Hardware Specifications & Constraints
 
@@ -109,7 +112,7 @@ Every run writes a `DFM_AUDIT.md` and `fab_manifest.json` checking both 2-layer 
 | Antenna keepout | `Y = 0..6 mm` — no F.Cu/B.Cu copper, no tracks, no vias, no back-side occlusion |
 | Thermal U-slot & bridge | Real `Edge.Cuts` left-edge notch at `Y = 36.5..38.5 mm` (2.0 mm wide), leaving a 4.0 mm right-side routing bridge |
 | Thermal sensor island | `Y = 38.5..50.0 mm` housing AHT20 (`0x38`), BMP280 (`0x77`), and decoupling caps (no large copper pours) |
-| Back-side mmWave radar | HLK-LD2410C 1×5P 2.54 mm header (`TX / RX / OUT / GND / 5V`), 16 × 22 mm envelope clear of RF band, M2 nuts, and front THT pins |
+| Back-side mmWave radar | HLK-LD2410C 1×5P 2.54 mm header (`TX / RX / OUT / GND / 5V` left-to-right in back view so the 24 GHz antenna faces outward), local 10 µF `C_RADAR`, 16 × 22 mm envelope clear of RF band, M2 nuts, and front THT pins |
 | Mounting holes | 4 × M2 NPTH (2.2 mm drill, 4.0 mm nut clearance), all clear of RF and thermal zones |
 | Trace & via rules | `5V_VBUS` / `3V3`: 0.50 mm (0.35 mm fine-pitch BMP280 fanout); `GND`: 0.45 mm; signals: 0.20 mm; min clearance: 0.15 mm; vias: 0.6 / 0.3 mm; copper-to-edge: 0.25 mm |
 
@@ -124,7 +127,7 @@ firmware/             Generated ESPHome YAML + C pin header (pins_config.h)
 dashboard/            Sanitized local dashboard (Python stdlib HTTP + SQLite, Web UI, macOS menu bar, launchd template)
 tests/                Schema, electrical/mechanical invariants, ERC/netlist zero-drift, privacy, dashboard, extension tests
 docs/                 Phase progress & verification records
-.github/workflows/    Hardware CI (Python + KiCad 8 container ERC/DRC/Gerber/CPL)
+.github/workflows/    Hardware CI (Python + KiCad 8 container ERC/DRC/Gerber/CPL + ESPHome config)
 ```
 
 ## Quick Start
@@ -133,8 +136,9 @@ docs/                 Phase progress & verification records
 
 ```bash
 make setup       # Create local .venv and install lightweight Python dependencies
-make build       # SSOT -> Schematic/ERC -> PCB/Zones/DRC/3D/Gerbers/CPL -> BOM/PDF -> Firmware -> READMEs
-make test        # Run all 46 pytest checks
+make route       # (Optional) Auto-route after layout edits and write routing back to spec/hardware.yaml
+make build       # SSOT -> Schematic/ERC -> PCB/Zones/DRC/3D/Gerbers(+Paste)/CPL -> BOM/PDF -> Firmware -> READMEs
+make test        # Run all 52 pytest checks
 make check-drift # Verify README.md and README.zh-CN.md match the SSOT
 make all         # Full regression (drift + build + test)
 ```
@@ -149,28 +153,31 @@ cp firmware/esphome/secrets.yaml.example firmware/esphome/secrets.yaml
 esphome run firmware/esphome/desk_copilot.yaml
 ```
 
-### 3. Run the Local Environment Dashboard
+### 3. Run the Local Environment Dashboard (With or Without Hardware)
 
 ```bash
 cp dashboard/config.example.json dashboard/config.json
 python3 dashboard/server.py
 # Open http://127.0.0.1:8765
+
+# Optional: try the live dashboard in 10s without physical hardware
+python3 dashboard/demo_ingest.py
 ```
 
-See [`dashboard/README.md`](dashboard/README.md) for HTTP API endpoints (including optional LD2410C radar `presence` / `distance_cm` telemetry), optional macOS menu-bar compilation, and `launchd` setup.
+To stream real hardware telemetry from the ESP32-C3 into the dashboard, run `ENV_DASHBOARD_HOST=0.0.0.0 python3 dashboard/server.py` and set `dashboard_ingest_url` in `firmware/esphome/secrets.yaml` to `http://<host-ip>:8765/api/ingest`. See [`dashboard/README.md`](dashboard/README.md) for HTTP API endpoints, macOS menu-bar compilation (with live radar presence), and `launchd` setup.
 
 ## Auto-Generated Pinout
 
 <!-- AUTO-GEN:PINOUT:START -->
 | GPIO | SSOT Key | Function |
 |---:|---|---|
-| GPIO2 | `NC` | Reserved / unconnected (strapping pin) |
+| GPIO2 | `STRAP_GPIO2` | Strapping pin (10 kΩ pull-up to 3V3, no peripherals) |
 | GPIO3 | `LED` | D1 status LED via 1 kΩ to GND |
 | GPIO4 | `I2C_SDA` | I2C0 SDA (AHT20 0x38 / BMP280 0x77) |
 | GPIO5 | `I2C_SCL` | I2C0 SCL (AHT20 0x38 / BMP280 0x77) |
 | GPIO6 | `UART_TX` | J2 RX (HLK-LD2410C, 256000 8N1) |
 | GPIO7 | `UART_RX` | J2 TX (HLK-LD2410C, 256000 8N1) |
-| GPIO8 | `NC` | Reserved / unconnected (strapping pin) |
+| GPIO8 | `STRAP_GPIO8` | Strapping pin (10 kΩ pull-up to 3V3, no peripherals) |
 | GPIO9 | `BOOT` | SW2 BOOT button (active low) |
 | GPIO10 | `RADAR_OUT` | J2 OUT presence output |
 | GPIO18 | `USB_DM` | USB Type-C D- |
@@ -207,11 +214,14 @@ See [`dashboard/README.md`](dashboard/README.md) for HTTP API endpoints (includi
 | C_AHT20 | 1 | 100nF | `Capacitor_SMD:C_0603_1608Metric` | front |
 | U4 | 1 | BMP280 | `Package_LGA:Bosch_LGA-8_2x2.5mm_P0.65mm_ClockwisePinNumbering` | front |
 | C_BMP280 | 1 | 100nF | `Capacitor_SMD:C_0603_1608Metric` | front |
+| R_GPIO2 | 1 | 10k | `Resistor_SMD:R_0603_1608Metric` | front |
+| R_GPIO8 | 1 | 10k | `Resistor_SMD:R_0603_1608Metric` | front |
+| C_RADAR | 1 | 10uF | `Capacitor_SMD:C_0805_2012Metric` | front |
 <!-- AUTO-GEN:BOM:END -->
 
 ## Before Ordering PCBs (Pre-Flight Checklist)
 
-**Rev B (`v1.1.0`) upgrades every footprint in `spec/hardware.yaml` to verified official KiCad / manufacturer datasheet land patterns** (`ESP32-C3-MINI-1-N4` 61-pad LGA, all-SMD `GCT USB4110` 22-pad Type-C, JEDEC `SOT-23-5`, Omron `B3U-1000P`, `ASAIR AHT20` SMD-6, Bosch `BMP280` LGA-8, and official 0603/0805 passives) and passes both `generic_kicad` and `jlcpcb` fabrication audits with **`order_ready: true`**. Before placing a real fab/PCBA order, still perform standard manufacturing sign-off:
+**Rev C (`v1.2.0`) hardens Rev B's verified official footprints for real-world bring-up and PCBA ordering** — adding `R_GPIO2`/`R_GPIO8` strapping pull-ups for reliable USB Download Boot, fixing back-side `J2` antenna-outward direct-plug orientation, relocating decoupling capacitors next to `U1`/`U2`/`J2`, adding 18 GND thermal/stitching vias, keeping traces out from under `U3` (AHT20), including `F.Paste`/`B.Paste` stencil layers in Gerbers, fixing LCSC part numbers (`C5143397`, `C231329`), and passing live `esphome config` validation. Before placing a real fab/PCBA order, still perform standard manufacturing sign-off:
 
 - Run `make fab PROFILE=<your_fab>` and review `DFM_AUDIT.md`, `BOM_*.csv`, and `CPL_*.csv`.
 - Print [`build/fit_check_1to1.pdf`](build/fit_check_1to1.pdf) at 100% scale (verify the 30 mm ruler) to confirm enclosure, mounting-hole, and back-side HLK-LD2410C clearance.

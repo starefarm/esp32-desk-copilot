@@ -41,7 +41,7 @@ def render_pinout(spec: dict, *, lang: str = "en") -> str:
             "usb_dm": "Type-C D-",
             "usb_dp": "Type-C D+",
         }
-        nc_desc = "保持悬空 / reserved"
+        nc_desc = "启动 Strapping 引脚（10kΩ 上拉至 3V3，禁接外设）"
         header = ["| GPIO | SSOT 键 | 用途 |", "|---:|---|---|"]
     else:
         descriptions = {
@@ -57,14 +57,14 @@ def render_pinout(spec: dict, *, lang: str = "en") -> str:
             "usb_dm": "USB Type-C D-",
             "usb_dp": "USB Type-C D+",
         }
-        nc_desc = "Reserved / unconnected (strapping pin)"
+        nc_desc = "Strapping pin (10 kΩ pull-up to 3V3, no peripherals)"
         header = ["| GPIO | SSOT Key | Function |", "|---:|---|---|"]
 
     rows = []
     for key, value in pins.items():
         if key == "nc":
             for gpio in value:
-                rows.append((int(gpio), "NC", nc_desc))
+                rows.append((int(gpio), f"STRAP_GPIO{gpio}", nc_desc))
         else:
             rows.append((int(value), key.upper(), descriptions.get(key, key)))
     rows.sort(key=lambda row: row[0])

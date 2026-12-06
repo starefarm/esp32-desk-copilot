@@ -7,11 +7,19 @@ final class EnvMenu: NSObject {
     private let humis = NSMenuItem(title: "湿度: --", action: nil, keyEquivalent: "")
     private let press = NSMenuItem(title: "气压: --", action: nil, keyEquivalent: "")
     private let elevs = NSMenuItem(title: "海拔: --", action: nil, keyEquivalent: "")
+    private let radar = NSMenuItem(title: "雷达: --", action: nil, keyEquivalent: "")
     private let stamp = NSMenuItem(title: "更新时间: --", action: nil, keyEquivalent: "")
-    private let dashboardURL = URL(string: "http://127.0.0.1:8765")!
+    private let baseURLString: String
+    private let dashboardURL: URL
+    private let latestURL: URL
     private var timer: Timer?
 
     override init() {
+        let rawBase = ProcessInfo.processInfo.environment["ENV_DASHBOARD_URL"] ?? "http://127.0.0.1:8765"
+        let trimmed = rawBase.hasSuffix("/") ? String(rawBase.dropLast()) : rawBase
+        baseURLString = trimmed
+        dashboardURL = URL(string: trimmed) ?? URL(string: "http://127.0.0.1:8765")!
+        latestURL = URL(string: trimmed + "/api/latest") ?? URL(string: "http://127.0.0.1:8765/api/latest")!
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
         if let button = statusItem.button {
@@ -33,6 +41,7 @@ final class EnvMenu: NSObject {
         menu.addItem(humis)
         menu.addItem(press)
         menu.addItem(elevs)
+        menu.addItem(radar)
         menu.addItem(.separator())
         menu.addItem(stamp)
         menu.addItem(.separator())
@@ -56,7 +65,7 @@ final class EnvMenu: NSObject {
     @objc private func timerFired() { requestUpdate() }
 
     private func requestUpdate() {
-        var req = URLRequest(url: URL(string: "http://127.0.0.1:8765/api/latest")!)
+        var req = URLRequest(url: latestURL)
         req.timeoutInterval = 3.0
         req.cachePolicy = .reloadIgnoringLocalCacheData
         URLSession.shared.dataTask(with: req) { [weak self] data, _, err in
@@ -104,8 +113,26 @@ final class EnvMenu: NSObject {
         }
 
         let t = temp ?? 0, h = humi ?? 0, p = pres ?? 0
+        let presence = obj["presence"] as? Bool
+        let distCm = num(obj, "distance_cm")
+        var barSuffix = ""
+        if let present = presence {
+            if present {
+                if let d = distCm {
+                    radar.title = String(format: "雷达: 在席 · %.0f cm", d)
+                } else {
+                    radar.title = "雷达: 在席"
+                }
+                barSuffix = " · ●"
+            } else {
+                radar.title = "雷达: 无人"
+                barSuffix = " · ○"
+            }
+        } else {
+            radar.title = "雷达: --"
+        }
         if let button = statusItem.button {
-            button.title = String(format: "%.1f°C · %.1f%% · %.0fhPa", t, h, p)
+            button.title = String(format: "%.1f°C · %.1f%% · %.0fhPa%@", t, h, p, barSuffix)
         }
         temps.title = String(format: "温度: %.1f °C  (%.1f °F)", t, t * 9 / 5 + 32)
         humis.title = String(format: "湿度: %.1f %%RH", h)
@@ -134,6 +161,7 @@ final class EnvMenu: NSObject {
         humis.title = "湿度: --"
         press.title = "气压: --"
         elevs.title = "估算海拔: --"
+        radar.title = "雷达: --"
         if !reason.isEmpty { stamp.title = "状态: \(reason)" }
     }
 

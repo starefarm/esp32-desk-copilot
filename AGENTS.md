@@ -54,10 +54,10 @@ SSOT and explain why.
 - Thermal slot: `Y=36.5..38.5 mm`, 2.0 mm wide, 4.0 mm bridge on the right.
 - AHT20 and BMP280 must stay fully in the bottom thermal island.
 - Mounting holes must not move into the antenna or thermal zones.
-- GPIO2 and GPIO8 remain NC.
+- GPIO2 and GPIO8 are strapping-only (pulled HIGH to 3V3 via 10 kΩ `R_GPIO2`/`R_GPIO8`; no peripheral signals).
 - 5V_VBUS and 3V3 never short.
-- J2 pin order is TX/RX/OUT/GND/5V on the back.
-- J1 opening stays at the board edge; U3 remains 3.0 × 3.0 mm.
+- J2 back-view pin order (left-to-right) is TX/RX/OUT/GND/5V so HLK-LD2410C plugs in antenna-outward with crossed UART.
+- J1 opening stays at the board edge; U3 remains 3.0 × 3.0 mm with no copper traces under its body center.
 - All silkscreen text must avoid pads and the board edge; use the SSOT offsets.
 
 ## Privacy and repository hygiene

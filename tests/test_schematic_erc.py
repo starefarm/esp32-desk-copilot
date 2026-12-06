@@ -147,6 +147,7 @@ def test_schematic_and_fabrication_exports_exist():
         names = set(zf.namelist())
     assert any(n.endswith(".gtl") or "F_Cu" in n for n in names)
     assert any(n.endswith(".gbl") or "B_Cu" in n for n in names)
+    assert any(n.endswith(".gtp") or "F_Paste" in n for n in names)
     assert any(n.endswith(".drl") for n in names)
 
     cpl = BUILD / "CPL.csv"

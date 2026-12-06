@@ -1,0 +1,170 @@
+profile_name: oshpark
+display_name: OSH Park (2-Layer Bare PCB + DigiKey / Mouser Hand-Reflow BOM)
+vendor: OSH Park
+description: >
+  External fabrication profile for OSH Park 2-layer purple/ENIG prototype PCBs
+  (6 mil trace/space, 10 mil drill, 68 mil / 1.73 mm milling bit). Exports a
+  distributor-friendly MPN BOM for DigiKey/Mouser ordering plus a stencil CPL.
+
+dfm_limits:
+  supported_layers: [2, 4, 6]
+  min_board_mm: [6.35, 6.35]
+  max_board_mm: [355.0, 508.0]
+  min_trace_width_mm: 0.15
+  min_clearance_mm: 0.15
+  min_via_drill_mm: 0.254
+  min_via_diameter_mm: 0.508
+  min_slot_width_mm: 1.73
+  min_edge_clearance_mm: 0.25
+
+bom_format:
+  filename: BOM_OSHPARK_DISTRIBUTOR.csv
+  columns: ["Qty", "Designator", "Value", "MPN", "Package", "Assembly", "Notes"]
+  fields: [qty, designator, value, mpn, official_footprint_short, assembly, notes]
+  group_by: [mpn, value, official_footprint_short, assembly]
+  exclude_assembly: [DNP]
+
+cpl_format:
+  filename: CPL_OSHPARK_REFLOW.csv
+  columns: ["Designator", "Value", "Package", "PosX_mm", "PosY_mm", "Rotation_deg", "Side"]
+  fields: [designator, value, official_footprint_short, x, y, rotation, layer]
+  exclude_assembly: [DNP, THT_HAND]
+  side_names:
+    front: top
+    back: bottom
+  invert_y: false
+
+parts:
+  U1:
+    mpn: ESP32-C3-MINI-1-N4
+    official_footprint: RF_Module:ESP32-C3-MINI-1
+    expected_pad_count: 61
+    assembly: SMT
+    notes: "Espressif official module (DigiKey / Mouser)."
+  J1:
+    mpn: USB4110-GF-A
+    official_footprint: Connector_USB:USB_C_Receptacle_GCT_USB4110
+    expected_pad_count: 22
+    assembly: SMT
+    notes: "GCT USB4110-GF-A all-SMD 16P Type-C receptacle."
+  U2:
+    mpn: AP2112K-3.3TRG1
+    official_footprint: Package_TO_SOT_SMD:SOT-23-5
+    expected_pad_count: 5
+    assembly: SMT
+  SW1:
+    mpn: B3U-1000P
+    official_footprint: Button_Switch_SMD:SW_SPST_B3U-1000P
+    expected_pad_count: 2
+    assembly: SMT
+  SW2:
+    mpn: B3U-1000P
+    official_footprint: Button_Switch_SMD:SW_SPST_B3U-1000P
+    expected_pad_count: 2
+    assembly: SMT
+  R_CC1:
+    mpn: RC0603FR-075K1L
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    assembly: SMT
+  R_CC2:
+    mpn: RC0603FR-075K1L
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    assembly: SMT
+  R_EN:
+    mpn: RC0603FR-0710KL
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    assembly: SMT
+  R_GPIO2:
+    mpn: RC0603FR-0710KL
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    assembly: SMT
+  R_GPIO8:
+    mpn: RC0603FR-0710KL
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    assembly: SMT
+  R_SDA:
+    mpn: RC0603FR-074K7L
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    assembly: SMT
+  R_SCL:
+    mpn: RC0603FR-074K7L
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    assembly: SMT
+  R_LED:
+    mpn: RC0603FR-071KL
+    official_footprint: Resistor_SMD:R_0603_1608Metric
+    expected_pad_count: 2
+    assembly: SMT
+  D1:
+    mpn: APT1608CGCK
+    official_footprint: LED_SMD:LED_0603_1608Metric
+    expected_pad_count: 2
+    assembly: SMT
+  C_EN:
+    mpn: CL10A105KB8NNNC
+    official_footprint: Capacitor_SMD:C_0603_1608Metric
+    expected_pad_count: 2
+    assembly: SMT
+  C_ESP:
+    mpn: CC0603KRX7R9BB104
+    official_footprint: Capacitor_SMD:C_0603_1608Metric
+    expected_pad_count: 2
+    assembly: SMT
+  C_VBUS:
+    mpn: CL21A226MAQNNNE
+    official_footprint: Capacitor_SMD:C_0805_2012Metric
+    expected_pad_count: 2
+    assembly: SMT
+  C_3V3:
+    mpn: CL21A106KAYNNNE
+    official_footprint: Capacitor_SMD:C_0805_2012Metric
+    expected_pad_count: 2
+    assembly: SMT
+  C_RADAR:
+    mpn: CL21A106KAYNNNE
+    official_footprint: Capacitor_SMD:C_0805_2012Metric
+    expected_pad_count: 2
+    assembly: SMT
+  TP_U0RX:
+    mpn: PCB-PAD-D1.5MM
+    official_footprint: TestPoint:TestPoint_Pad_D1.5mm
+    expected_pad_count: 1
+    assembly: DNP
+  TP_U0TX:
+    mpn: PCB-PAD-D1.5MM
+    official_footprint: TestPoint:TestPoint_Pad_D1.5mm
+    expected_pad_count: 1
+    assembly: DNP
+  J2:
+    mpn: PPPC051LFBN-RC
+    official_footprint: Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical
+    expected_pad_count: 5
+    assembly: THT_HAND
+    notes: "Sullins 1x5P 2.54 mm female header on bottom side for HLK-LD2410C (antenna outward)."
+  U3:
+    mpn: AHT20
+    official_footprint: Sensor:ASAIR_AHT20_SMD-6_3.0x3.0mm
+    expected_pad_count: 6
+    assembly: SMT
+  C_AHT20:
+    mpn: CC0603KRX7R9BB104
+    official_footprint: Capacitor_SMD:C_0603_1608Metric
+    expected_pad_count: 2
+    assembly: SMT
+  U4:
+    mpn: BMP280
+    official_footprint: Package_LGA:Bosch_LGA-8_2x2.5mm_P0.65mm_ClockwisePinNumbering
+    expected_pad_count: 8
+    assembly: SMT
+  C_BMP280:
+    mpn: CC0603KRX7R9BB104
+    official_footprint: Capacitor_SMD:C_0603_1608Metric
+    expected_pad_count: 2
+    assembly: SMT

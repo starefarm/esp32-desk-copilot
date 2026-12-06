@@ -953,9 +953,9 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
     sb.text("Independent 5.1k CC1/CC2 pull-downs for USB-C 5V sink (GCT USB4110 all-SMD).\nAP2112K-3.3 provides up to 600 mA for ESP32-C3 + I2C sensors.", 22.86, 132.08, size=1.15, color=(70, 80, 95, 1))
 
     # =========================================================================
-    # SECTION 2: RESET, BOOT, STATUS LED & DEBUG (Bottom-Left)
+    # SECTION 2: RESET, BOOT, STRAPPING, STATUS LED & DEBUG (Bottom-Left)
     # =========================================================================
-    sb.frame(17.78, 149.86, 149.86, 274.32, "2. RESET, BOOT, STATUS LED & DEBUG")
+    sb.frame(17.78, 149.86, 149.86, 274.32, "2. RESET, BOOT, STRAPPING, LED & DEBUG")
 
     # Reset RC + SW1 circuit: 3V3 -> R_EN (pin 2=3V3, pin 1=EN) -> EN node -> (C_EN || SW1) -> GND
     en_y = 185.42
@@ -990,6 +990,17 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
     sb.wire(sw2_x, round(sw2_y + 3.81, 2), sw2_x, round(sw2_y + 7.62, 2))
     sb.place_power("GND", sw2_x, round(sw2_y + 7.62, 2))
 
+    # ESP32-C3 strapping pull-ups (GPIO2 & GPIO8 must be HIGH for reliable SPI & USB Download Boot)
+    for rref, rx, ry in (("R_GPIO2", 119.38, 172.72), ("R_GPIO8", 119.38, 200.66)):
+        if rref not in cmap:
+            continue
+        sb.place_component(rref, "DC:R_V_PU", rx, ry, ref_xy=(rx + 2.03, ry - 1.0), val_xy=(rx + 2.03, ry + 1.0), ref_justify="left", val_justify="left")
+        sb.wire(rx, round(ry - 3.81, 2), rx, round(ry - 7.62, 2))
+        sb.place_power(conns[(rref, "2")], rx, round(ry - 7.62, 2))
+        sb.wire(rx, round(ry + 3.81, 2), rx, round(ry + 7.62, 2))
+        sb.wire(rx, round(ry + 7.62, 2), round(rx + 20.32, 2), round(ry + 7.62, 2))
+        sb.label(conns[(rref, "1")], round(rx + 20.32, 2), round(ry + 7.62, 2), 0, "right bottom")
+
     # Status LED: LED_K (GPIO3) -> R_LED (1k) -> LED_A -> D1 (pin 2=A, pin 1=K) -> GND
     led_y = 236.22
     rled_x, d1_x = 45.72, 68.58
@@ -1011,7 +1022,7 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
         sb.wire(round(tp_x - 12.7, 2), ty, round(tp_x - 2.54, 2), ty)
         sb.label(conns[(tp_ref, "1")], round(tp_x - 12.7, 2), ty, 0, "left bottom")
 
-    sb.text("SW1 resets ESP32-C3 (10k + 1uF power-on delay).\nSW2 pulls GPIO9 low at boot for ROM USB download mode.", 22.86, 264.16, size=1.15, color=(70, 80, 95, 1))
+    sb.text("SW1 resets ESP32-C3 (10k + 1uF power-on delay). SW2 pulls GPIO9 low for USB download mode.\nR_GPIO2 & R_GPIO8 (10k to 3V3) keep strapping pins HIGH per Espressif guidelines.", 22.86, 264.16, size=1.15, color=(70, 80, 95, 1))
 
     # =========================================================================
     # SECTION 3: MCU CORE — ESP32-C3-MINI-1-N4 (Center)
@@ -1061,7 +1072,7 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
         f"- I2C0: SDA=GPIO{spec['electrical']['firmware_pins']['i2c_sda']} (pin 18), SCL=GPIO{spec['electrical']['firmware_pins']['i2c_scl']} (pin 19) -> {i2c_devs}\n"
         f"- UART1 (LD2410C 256000 8N1, crossed): TX=GPIO{spec['electrical']['firmware_pins']['uart_tx']}->J2.RX, RX=GPIO{spec['electrical']['firmware_pins']['uart_rx']}->J2.TX, OUT=GPIO{spec['electrical']['firmware_pins']['radar_out']}\n"
         f"- USB Serial/JTAG: D-=GPIO{spec['electrical']['firmware_pins']['usb_dm']} (pin 26), D+=GPIO{spec['electrical']['firmware_pins']['usb_dp']} (pin 27)\n"
-        f"- Reserved NC: GPIO{spec['electrical']['firmware_pins']['nc'][0]} (pin 5), GPIO{spec['electrical']['firmware_pins']['nc'][1]} (pin 22) strapping pins NC\n"
+        f"- Strapping pins: GPIO{spec['electrical']['firmware_pins']['nc'][0]} (pin 5), GPIO{spec['electrical']['firmware_pins']['nc'][1]} (pin 22) pulled HIGH via 10k to 3V3 (no peripherals)\n"
         f"- RF Keepout: Y=0..6 mm copper-free on F.Cu & B.Cu",
         162.56, 187.96, size=1.15, color=(55, 70, 90, 1),
     )
@@ -1168,7 +1179,15 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
         else:
             sb.connect_pin("J2", num, j2_lpx, round(j2_y - py, 2), "left", stub=15.24)
 
-    sb.text("Back-side 1x5P header.\nPin order: TX / RX / OUT / GND / 5V.\nUART crossed: TX->UART_RX, RX->UART_TX.\nPowered from 5V_VBUS. Envelope: 16x22 mm.", 358.14, 190.5, size=1.15, color=(70, 80, 95, 1))
+    if "C_RADAR" in cmap:
+        cr_x, cr_y = 294.64, 218.44
+        sb.place_component("C_RADAR", "DC:C_V", cr_x, cr_y, ref_xy=(cr_x + 2.54, cr_y - 1.27), val_xy=(cr_x + 2.54, cr_y + 1.27), ref_justify="left", val_justify="left")
+        sb.wire(cr_x, round(cr_y - 3.81, 2), cr_x, round(cr_y - 7.62, 2))
+        sb.place_power(conns[("C_RADAR", "1")], cr_x, round(cr_y - 7.62, 2))
+        sb.wire(cr_x, round(cr_y + 3.81, 2), cr_x, round(cr_y + 7.62, 2))
+        sb.place_power(conns[("C_RADAR", "2")], cr_x, round(cr_y + 7.62, 2))
+
+    sb.text("Back-side 1x5P header (back view:\nTX/RX/OUT/GND/5V left-to-right,\nHLK-LD2410C antenna faces outward).\nUART crossed: TX->UART_RX, RX->UART_TX.\n5V_VBUS + local 10uF C_RADAR.", 358.14, 190.5, size=1.1, color=(70, 80, 95, 1))
 
     # =========================================================================
     # SECTION 6: MECHANICAL MOUNTING HOLES (Bottom-Center, clear of title block)
@@ -1192,7 +1211,7 @@ def build_schematic(spec: dict[str, Any], out_path: Path = SCH) -> Path:
         SNode([
             "title_block",
             SNode(["title", q(spec["project"]["title"])]),
-            SNode(["date", q("2026-12-04")]),
+            SNode(["date", q("2026-12-06")]),
             SNode(["rev", q(spec["project"]["revision"])]),
             SNode(["company", q(spec["project"]["company"])]),
             SNode(["comment", 1, q("Generated from spec/hardware.yaml (Hardware-as-Code SSOT)")]),

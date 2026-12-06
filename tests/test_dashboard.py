@@ -166,3 +166,26 @@ def test_dashboard_calibration_and_error_handling(dashboard_app):
     _, html = _dispatch(mod, "GET", "/")
     assert "radarBadge" in html
     assert "hasCoord" in html
+
+
+def test_dashboard_online_timeout_exceeds_firmware_interval_and_demo_simulator(dashboard_app):
+    mod, _ = dashboard_app
+    # Firmware update_interval is 30s; dashboard timeout must be comfortably larger to avoid offline flicker.
+    assert mod.ONLINE_TIMEOUT_S >= 60.0
+
+    demo_spec = importlib.util.spec_from_file_location("desk_demo_ingest", ROOT / "dashboard" / "demo_ingest.py")
+    assert demo_spec and demo_spec.loader
+    demo = importlib.util.module_from_spec(demo_spec)
+    demo_spec.loader.exec_module(demo)
+
+    occupied = demo.make_sample(0)
+    clear = demo.make_sample(10)
+    assert occupied["presence"] is True and "distance_cm" in occupied
+    assert clear["presence"] is False and "distance_cm" not in clear
+
+    code, res = _dispatch(mod, "POST", "/api/ingest", occupied)
+    assert code == 200 and res["ok"] is True
+    _, latest = _dispatch(mod, "GET", "/api/latest")
+    assert latest["online"] is True
+    assert latest["presence"] is True
+    assert latest["distance_cm"] == occupied["distance_cm"]

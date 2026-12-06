@@ -10,7 +10,7 @@ FREEROUTING_CLI ?= /tmp/copilot-fr/freerouting-cli
 
 PROFILE ?= generic_kicad
 
-.PHONY: setup build test all check-drift fab clean
+.PHONY: setup build route test all check-drift fab clean
 
 setup:
 	@if [ ! -x "$(PY)" ]; then $(PYTHON) -m venv "$(VENV)"; fi
@@ -23,6 +23,10 @@ build: setup
 	@$(PY) generators/firmware_gen.py
 	@$(PY) generators/docs_gen.py
 	@find build/kicad -maxdepth 1 \( -name '*.kicad_prl' -o -name '*.lck' \) -delete
+
+route: setup
+	@$(PY) generators/routing_gen.py
+	@$(MAKE) build
 
 test: build
 	@$(PYTEST) -v tests

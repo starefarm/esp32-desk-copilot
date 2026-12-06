@@ -10,7 +10,16 @@ cp config.example.json config.json
 python3 server.py
 ```
 
-浏览器打开 <http://127.0.0.1:8765>。默认只监听 `127.0.0.1`；如需局域网访问，可通过 `ENV_DASHBOARD_HOST=0.0.0.0` 覆盖，并确保本机防火墙与访问控制已配置。
+浏览器打开 <http://127.0.0.1:8765>。默认只监听 `127.0.0.1`，默认离线超时 `ENV_DASHBOARD_ONLINE_TIMEOUT_S=75.0`（适配固件 30s 采样周期）；如需接收局域网 ESP32 上报，启动时设置 `ENV_DASHBOARD_HOST=0.0.0.0`，并在 `firmware/esphome/secrets.yaml` 中将 `dashboard_ingest_url` 改为本机地址（例如 `http://<host-ip>:8765/api/ingest`）。
+
+### 无硬件快速体验（模拟遥测）
+
+在另一个终端运行内置零依赖模拟脚本，10 秒内即可在 Web UI 与 macOS 菜单栏看到温湿度、气压、海拔与雷达在席/距离变化：
+
+```bash
+python3 dashboard/demo_ingest.py           # 每 3 秒推送一次（Ctrl-C 停止）
+python3 dashboard/demo_ingest.py --once    # 推送单条样本后退出
+```
 
 ## HTTP API
 
@@ -40,7 +49,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.esp32-desk-c
 launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.example.esp32-desk-copilot.dashboard.plist
 ```
 
-编译可选的 macOS 菜单栏小组件：
+编译可选的 macOS 菜单栏小组件（支持显示温湿度、气压、估算海拔与 LD2410C 雷达在席/距离，可通过 `ENV_DASHBOARD_URL` 覆盖地址）：
 
 ```bash
 swiftc -O dashboard/EnvMenu.swift -o /tmp/env_menubar
@@ -51,7 +60,8 @@ swiftc -O dashboard/EnvMenu.swift -o /tmp/env_menubar
 
 - `server.py`：零第三方依赖的 HTTP + SQLite 后端；
 - `web/index.html`：单文件响应式 Web UI；
-- `EnvMenu.swift`：macOS 状态栏源码；
+- `demo_ingest.py`：零第三方依赖的模拟传感器数据推送脚本；
+- `EnvMenu.swift`：macOS 状态栏源码（含雷达在席状态）；
 - `config.example.json`：无个人信息的公开配置模板；
 - `com.example.esp32-desk-copilot.plist.example`：脱敏的 `launchd` 示例；
 - `start.sh` / `stop.sh`：本地前台启动与停止辅助脚本。

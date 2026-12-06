@@ -22,3 +22,6 @@ U3,1,AHT20,Sensor:ASAIR_AHT20_SMD-6_3.0x3.0mm,front,
 C_AHT20,1,100nF,Capacitor_SMD:C_0603_1608Metric,front,
 U4,1,BMP280,Package_LGA:Bosch_LGA-8_2x2.5mm_P0.65mm_ClockwisePinNumbering,front,
 C_BMP280,1,100nF,Capacitor_SMD:C_0603_1608Metric,front,
+R_GPIO2,1,10k,Resistor_SMD:R_0603_1608Metric,front,ESP32-C3 GPIO2 strapping pull-up to 3V3
+R_GPIO8,1,10k,Resistor_SMD:R_0603_1608Metric,front,ESP32-C3 GPIO8 strapping pull-up to 3V3 (required for USB download boot)
+C_RADAR,1,10uF,Capacitor_SMD:C_0805_2012Metric,front,Local 5V_VBUS bulk decoupling next to J2 HLK-LD2410C header
